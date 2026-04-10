@@ -1,0 +1,422 @@
+[
+  {
+    "question": "She ___ a student.",
+    "options": ["is", "am", "are", "be"],
+    "correct_index": 0,
+    "cefr_level": "A1",
+    "category": "grammar"
+  },
+  {
+    "question": "They ___ from Brazil.",
+    "options": ["is", "am", "are", "be"],
+    "correct_index": 2,
+    "cefr_level": "A1",
+    "category": "grammar"
+  },
+  {
+    "question": "I ___ a cat and a dog.",
+    "options": ["has", "have", "having", "haves"],
+    "correct_index": 1,
+    "cefr_level": "A1",
+    "category": "grammar"
+  },
+  {
+    "question": "He ___ to work every day.",
+    "options": ["go", "goes", "going", "gone"],
+    "correct_index": 1,
+    "cefr_level": "A1",
+    "category": "grammar"
+  },
+  {
+    "question": "What is the opposite of \"hot\"?",
+    "options": ["warm", "cold", "cool", "wet"],
+    "correct_index": 1,
+    "cefr_level": "A1",
+    "category": "vocabulary"
+  },
+  {
+    "question": "A place where you buy food is called a ___.",
+    "options": ["library", "hospital", "supermarket", "school"],
+    "correct_index": 2,
+    "cefr_level": "A1",
+    "category": "vocabulary"
+  },
+  {
+    "question": "Which word means \"not old\"?",
+    "options": ["big", "young", "tall", "fast"],
+    "correct_index": 1,
+    "cefr_level": "A1",
+    "category": "vocabulary"
+  },
+  {
+    "question": "\"I wake up at 7 a.m. I eat breakfast. Then I go to school.\" What does the person do first?",
+    "options": ["Go to school", "Eat breakfast", "Wake up", "Go to sleep"],
+    "correct_index": 2,
+    "cefr_level": "A1",
+    "category": "reading"
+  },
+  {
+    "question": "\"The shop is closed on Sunday.\" When can you NOT go to the shop?",
+    "options": ["Monday", "Saturday", "Sunday", "Friday"],
+    "correct_index": 2,
+    "cefr_level": "A1",
+    "category": "reading"
+  },
+  {
+    "question": "Someone says: \"Nice to meet you.\" You reply:",
+    "options": ["I'm fine", "Nice to meet you too", "See you later", "You're welcome"],
+    "correct_index": 1,
+    "cefr_level": "A1",
+    "category": "usage"
+  },
+  {
+    "question": "I ___ to the cinema yesterday.",
+    "options": ["go", "went", "going", "gone"],
+    "correct_index": 1,
+    "cefr_level": "A2",
+    "category": "grammar"
+  },
+  {
+    "question": "She is ___ than her sister.",
+    "options": ["tall", "taller", "tallest", "more tall"],
+    "correct_index": 1,
+    "cefr_level": "A2",
+    "category": "grammar"
+  },
+  {
+    "question": "We ___ watching TV when the phone rang.",
+    "options": ["are", "was", "were", "been"],
+    "correct_index": 2,
+    "cefr_level": "A2",
+    "category": "grammar"
+  },
+  {
+    "question": "There isn't ___ milk in the fridge.",
+    "options": ["some", "any", "a", "many"],
+    "correct_index": 1,
+    "cefr_level": "A2",
+    "category": "grammar"
+  },
+  {
+    "question": "If you feel sick, you should go to the ___.",
+    "options": ["bank", "doctor", "airport", "station"],
+    "correct_index": 1,
+    "cefr_level": "A2",
+    "category": "vocabulary"
+  },
+  {
+    "question": "\"Generous\" means someone who likes to ___.",
+    "options": ["eat a lot", "give to others", "sleep late", "talk loudly"],
+    "correct_index": 1,
+    "cefr_level": "A2",
+    "category": "vocabulary"
+  },
+  {
+    "question": "Which word means \"to get somewhere\"?",
+    "options": ["leave", "arrive", "depart", "escape"],
+    "correct_index": 1,
+    "cefr_level": "A2",
+    "category": "vocabulary"
+  },
+  {
+    "question": "\"Tom usually cycles to work, but today he is taking the bus because it is raining.\" Why is Tom taking the bus?",
+    "options": ["His bike is broken", "He is late", "It is raining", "He likes the bus"],
+    "correct_index": 2,
+    "cefr_level": "A2",
+    "category": "reading"
+  },
+  {
+    "question": "\"The museum is open from 9 a.m. to 5 p.m., Tuesday to Saturday.\" Can you visit on Monday?",
+    "options": ["Yes, all day", "Yes, in the morning", "No, it is closed", "Yes, after 5 p.m."],
+    "correct_index": 2,
+    "cefr_level": "A2",
+    "category": "reading"
+  },
+  {
+    "question": "A waiter asks: \"Are you ready to order?\" You are not ready yet. You say:",
+    "options": ["No, thank you", "Can I have a few more minutes?", "The bill, please", "That's all"],
+    "correct_index": 1,
+    "cefr_level": "A2",
+    "category": "usage"
+  },
+  {
+    "question": "If it rains tomorrow, I ___ an umbrella.",
+    "options": ["will take", "would take", "took", "had taken"],
+    "correct_index": 0,
+    "cefr_level": "B1",
+    "category": "grammar"
+  },
+  {
+    "question": "She told me that she ___ the movie already.",
+    "options": ["sees", "saw", "had seen", "has seeing"],
+    "correct_index": 2,
+    "cefr_level": "B1",
+    "category": "grammar"
+  },
+  {
+    "question": "The book ___ by millions of people every year.",
+    "options": ["reads", "is read", "is reading", "has reading"],
+    "correct_index": 1,
+    "cefr_level": "B1",
+    "category": "grammar"
+  },
+  {
+    "question": "I wish I ___ more free time.",
+    "options": ["have", "had", "would have", "am having"],
+    "correct_index": 1,
+    "cefr_level": "B1",
+    "category": "grammar"
+  },
+  {
+    "question": "To \"postpone\" a meeting means to ___.",
+    "options": ["cancel it", "move it to a later time", "start it early", "attend it online"],
+    "correct_index": 1,
+    "cefr_level": "B1",
+    "category": "vocabulary"
+  },
+  {
+    "question": "A \"deadline\" is ___.",
+    "options": ["the end of a road", "a type of newspaper", "the last date to finish something", "a dangerous situation"],
+    "correct_index": 2,
+    "cefr_level": "B1",
+    "category": "vocabulary"
+  },
+  {
+    "question": "\"Reliable\" describes someone who ___.",
+    "options": ["is very funny", "you can depend on", "works too much", "changes their mind often"],
+    "correct_index": 1,
+    "cefr_level": "B1",
+    "category": "vocabulary"
+  },
+  {
+    "question": "\"Many companies now allow employees to work from home two days a week. Studies show that remote workers are often more productive, though some managers worry about team communication.\" What is one concern about remote work?",
+    "options": ["Workers are less productive", "It costs more money", "Team communication may suffer", "Employees work too many hours"],
+    "correct_index": 2,
+    "cefr_level": "B1",
+    "category": "reading"
+  },
+  {
+    "question": "\"The new policy requires all passengers to check in online at least 24 hours before departure.\" What must passengers do?",
+    "options": ["Arrive 24 hours early", "Check in online before the flight", "Buy tickets online", "Print their boarding pass at the airport"],
+    "correct_index": 1,
+    "cefr_level": "B1",
+    "category": "reading"
+  },
+  {
+    "question": "Your friend just failed an important exam. You say:",
+    "options": ["You should have studied harder", "That's not my problem", "I'm sorry to hear that. Is there anything I can do?", "Better luck next time, I guess"],
+    "correct_index": 2,
+    "cefr_level": "B1",
+    "category": "usage"
+  },
+  {
+    "question": "Not only ___ the exam, but she also got the highest score.",
+    "options": ["she passed", "did she pass", "passed she", "she did pass"],
+    "correct_index": 1,
+    "cefr_level": "B2",
+    "category": "grammar"
+  },
+  {
+    "question": "Had I known about the delay, I ___ a different route.",
+    "options": ["will take", "would take", "would have taken", "had taken"],
+    "correct_index": 2,
+    "cefr_level": "B2",
+    "category": "grammar"
+  },
+  {
+    "question": "The report, ___ was published last week, contains some shocking findings.",
+    "options": ["that", "which", "what", "whom"],
+    "correct_index": 1,
+    "cefr_level": "B2",
+    "category": "grammar"
+  },
+  {
+    "question": "By the time we arrive, the concert ___.",
+    "options": ["will start", "will have started", "starts", "is starting"],
+    "correct_index": 1,
+    "cefr_level": "B2",
+    "category": "grammar"
+  },
+  {
+    "question": "To \"undermine\" someone's authority means to ___.",
+    "options": ["support their decisions", "gradually weaken their power", "publicly praise them", "replace them immediately"],
+    "correct_index": 1,
+    "cefr_level": "B2",
+    "category": "vocabulary"
+  },
+  {
+    "question": "A \"setback\" in a project is ___.",
+    "options": ["a positive surprise", "a new team member", "a problem that delays progress", "the final stage"],
+    "correct_index": 2,
+    "cefr_level": "B2",
+    "category": "vocabulary"
+  },
+  {
+    "question": "\"Pragmatic\" means being ___.",
+    "options": ["overly optimistic", "practical and realistic", "extremely cautious", "emotionally driven"],
+    "correct_index": 1,
+    "cefr_level": "B2",
+    "category": "vocabulary"
+  },
+  {
+    "question": "\"While renewable energy sources have become significantly cheaper over the past decade, the transition away from fossil fuels faces substantial infrastructure challenges. Existing power grids were not designed to handle the intermittent nature of solar and wind energy.\" What is the main obstacle mentioned?",
+    "options": ["Renewable energy is too expensive", "Power grids cannot handle variable energy supply", "There is not enough wind and sun", "Governments refuse to invest"],
+    "correct_index": 1,
+    "cefr_level": "B2",
+    "category": "reading"
+  },
+  {
+    "question": "\"The author argues that social media has fundamentally altered how we process information, reducing our attention spans and encouraging superficial engagement with complex topics.\" The author's tone is best described as:",
+    "options": ["Enthusiastic", "Neutral", "Critical", "Humorous"],
+    "correct_index": 2,
+    "cefr_level": "B2",
+    "category": "reading"
+  },
+  {
+    "question": "In a business email, which is the most appropriate way to disagree with a proposal?",
+    "options": ["That's a terrible idea.", "I see your point, but I have some concerns about this approach.", "No way, we can't do that.", "You're wrong about this."],
+    "correct_index": 1,
+    "cefr_level": "B2",
+    "category": "usage"
+  },
+  {
+    "question": "The committee ___ divided on the issue, with members holding strongly opposing views.",
+    "options": ["was", "were", "has", "have"],
+    "correct_index": 1,
+    "cefr_level": "C1",
+    "category": "grammar"
+  },
+  {
+    "question": "Scarcely ___ the building when the alarm went off.",
+    "options": ["had we left", "we had left", "we left", "did we leave"],
+    "correct_index": 0,
+    "cefr_level": "C1",
+    "category": "grammar"
+  },
+  {
+    "question": "The proposal, controversial ___ it may be, deserves serious consideration.",
+    "options": ["as", "though", "however", "despite"],
+    "correct_index": 0,
+    "cefr_level": "C1",
+    "category": "grammar"
+  },
+  {
+    "question": "Were the government to increase funding, the project ___ completed on time.",
+    "options": ["will be", "would be", "is being", "had been"],
+    "correct_index": 1,
+    "cefr_level": "C1",
+    "category": "grammar"
+  },
+  {
+    "question": "\"Ubiquitous\" most closely means ___.",
+    "options": ["rare and valuable", "found everywhere", "difficult to understand", "recently invented"],
+    "correct_index": 1,
+    "cefr_level": "C1",
+    "category": "vocabulary"
+  },
+  {
+    "question": "To \"exacerbate\" a situation means to ___.",
+    "options": ["improve it slightly", "make it worse", "examine it closely", "resolve it quickly"],
+    "correct_index": 1,
+    "cefr_level": "C1",
+    "category": "vocabulary"
+  },
+  {
+    "question": "A \"conundrum\" is ___.",
+    "options": ["a musical instrument", "a confusing and difficult problem", "a type of agreement", "a legal document"],
+    "correct_index": 1,
+    "cefr_level": "C1",
+    "category": "vocabulary"
+  },
+  {
+    "question": "\"The study's methodology has been criticized for its reliance on self-reported data, which introduces the possibility of recall bias. Furthermore, the sample size, while adequate for preliminary findings, may not support the broad generalizations the authors draw in their conclusion.\" The passage suggests the study's conclusions are:",
+    "options": ["Well-supported by the data", "Potentially overstated given the limitations", "Completely invalid", "Based on a large and diverse sample"],
+    "correct_index": 1,
+    "cefr_level": "C1",
+    "category": "reading"
+  },
+  {
+    "question": "\"Proponents of universal basic income contend that it would reduce poverty and stimulate entrepreneurship, while detractors argue it would disincentivize work and prove fiscally unsustainable.\" Which best summarizes the passage?",
+    "options": ["Universal basic income is a failed policy", "There are strong arguments both for and against UBI", "UBI would solve poverty completely", "Most economists support UBI"],
+    "correct_index": 1,
+    "cefr_level": "C1",
+    "category": "reading"
+  },
+  {
+    "question": "In an academic paper, which phrase best introduces a contrasting viewpoint?",
+    "options": ["On the other hand", "Conversely, it could be argued that", "But actually", "That said, some people think"],
+    "correct_index": 1,
+    "cefr_level": "C1",
+    "category": "usage"
+  },
+  {
+    "question": "He spoke with such ___ that everyone in the room was immediately convinced.",
+    "options": ["eloquence", "eloquency", "eloquentness", "eloquation"],
+    "correct_index": 0,
+    "cefr_level": "C2",
+    "category": "grammar"
+  },
+  {
+    "question": "So ___ was the evidence that even the most skeptical jurors had to concede.",
+    "options": ["overwhelmed", "overwhelming", "overwhelmingly", "overwhelm"],
+    "correct_index": 1,
+    "cefr_level": "C2",
+    "category": "grammar"
+  },
+  {
+    "question": "The ambassador spoke ___, choosing each word with diplomatic precision.",
+    "options": ["circumspect", "circumspectly", "circumspection", "circumspective"],
+    "correct_index": 1,
+    "cefr_level": "C2",
+    "category": "grammar"
+  },
+  {
+    "question": "Little ___ that his casual remark would ignite a national controversy.",
+    "options": ["he did realize", "did he realize", "he realized", "realized he"],
+    "correct_index": 1,
+    "cefr_level": "C2",
+    "category": "grammar"
+  },
+  {
+    "question": "\"Sycophantic\" behavior involves ___.",
+    "options": ["honest and direct criticism", "excessive flattery to gain advantage", "careful and balanced analysis", "spontaneous and creative thinking"],
+    "correct_index": 1,
+    "cefr_level": "C2",
+    "category": "vocabulary"
+  },
+  {
+    "question": "An \"anachronism\" is something that ___.",
+    "options": ["belongs to a different time period", "contradicts scientific evidence", "has multiple valid interpretations", "represents the latest trend"],
+    "correct_index": 0,
+    "cefr_level": "C2",
+    "category": "vocabulary"
+  },
+  {
+    "question": "To describe something as \"ineffable\" means it is ___.",
+    "options": ["extremely efficient", "too great to be expressed in words", "lacking any real substance", "easily disproven"],
+    "correct_index": 1,
+    "cefr_level": "C2",
+    "category": "vocabulary"
+  },
+  {
+    "question": "\"The epistemological implications of quantum mechanics have long troubled philosophers. If observation fundamentally alters the state of a particle, the notion of an objective, observer-independent reality becomes philosophically untenable. This does not, however, necessitate a descent into radical solipsism; rather, it invites a reconceptualization of what constitutes empirical knowledge.\" The passage argues that quantum mechanics:",
+    "options": ["Proves that reality does not exist", "Requires us to rethink the nature of knowledge without abandoning it", "Supports the idea of an objective reality", "Is irrelevant to philosophical inquiry"],
+    "correct_index": 1,
+    "cefr_level": "C2",
+    "category": "reading"
+  },
+  {
+    "question": "\"Critics of linguistic prescriptivism contend that attempts to codify 'correct' usage are inherently ideological, reflecting and reinforcing socioeconomic hierarchies rather than any intrinsic linguistic logic.\" The critics believe language rules are primarily based on:",
+    "options": ["Scientific research into grammar", "Social power structures", "Historical linguistic evolution", "Practical communication needs"],
+    "correct_index": 1,
+    "cefr_level": "C2",
+    "category": "reading"
+  },
+  {
+    "question": "A colleague presents a flawed argument in a formal meeting. The most rhetorically effective response is:",
+    "options": ["I think you'll find that's completely wrong.", "With respect, I'd like to examine the underlying assumptions of that argument.", "That doesn't make any sense at all.", "I appreciate the effort, but let me explain why that won't work."],
+    "correct_index": 1,
+    "cefr_level": "C2",
+    "category": "usage"
+  }
+]

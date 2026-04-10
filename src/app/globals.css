@@ -1,26 +1,57 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fafafa;
+  --foreground: #1a1a2e;
+  --primary: #e63946;
+  --primary-hover: #d62839;
+  --secondary: #457b9d;
+  --secondary-hover: #3a6b8a;
+  --accent: #f4a261;
+  --success: #2d6a4f;
+  --warning: #e9c46a;
+  --error: #e63946;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --card: #ffffff;
+  --card-hover: #f9fafb;
+
+  /* CEFR level colors */
+  --cefr-a1: #22c55e;
+  --cefr-a2: #84cc16;
+  --cefr-b1: #eab308;
+  --cefr-b2: #f97316;
+  --cefr-c1: #ef4444;
+  --cefr-c2: #a855f7;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
+  --color-cefr-a1: var(--cefr-a1);
+  --color-cefr-a2: var(--cefr-a2);
+  --color-cefr-b1: var(--cefr-b1);
+  --color-cefr-b2: var(--cefr-b2);
+  --color-cefr-c1: var(--cefr-c1);
+  --color-cefr-c2: var(--cefr-c2);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
