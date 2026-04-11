@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מדריך הגדרת Google OAuth — LevelUp English</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #fff;
+    color: #1a1a2e;
+    line-height: 1.7;
+    padding: 40px 20px 80px;
+  }
+  .container { max-width: 700px; margin: 0 auto; }
+  h1 {
+    font-size: 1.8rem;
+    text-align: center;
+    margin-bottom: 8px;
+    color: #1a1a2e;
+  }
+  .subtitle {
+    text-align: center;
+    color: #888;
+    font-size: 0.95rem;
+    margin-bottom: 40px;
+  }
+  .step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 28px;
+    align-items: flex-start;
+  }
+  .step-number {
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #4f46e5;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-top: 2px;
+  }
+  .step-content { flex: 1; }
+  .step-content h3 {
+    font-size: 1.05rem;
+    margin-bottom: 6px;
+    color: #1a1a2e;
+  }
+  .step-content p, .step-content ul {
+    font-size: 0.95rem;
+    color: #444;
+  }
+  .step-content ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 6px;
+  }
+  .step-content ul li {
+    padding: 3px 0;
+    padding-right: 16px;
+    position: relative;
+  }
+  .step-content ul li::before {
+    content: "•";
+    position: absolute;
+    right: 0;
+    color: #4f46e5;
+    font-weight: 700;
+  }
+  .value-box {
+    background: #f0f0ff;
+    border: 1px solid #d4d4f7;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .value-box code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.85rem;
+    color: #4f46e5;
+    word-break: break-all;
+    direction: ltr;
+    text-align: left;
+  }
+  .copy-btn {
+    flex-shrink: 0;
+    background: #4f46e5;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-family: system-ui, sans-serif;
+    transition: background 0.2s;
+  }
+  .copy-btn:hover { background: #3730a3; }
+  .copy-btn.copied { background: #16a34a; }
+  .label {
+    font-size: 0.8rem;
+    color: #666;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .notes {
+    margin-top: 48px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 20px 24px;
+  }
+  .notes h3 {
+    font-size: 1.05rem;
+    margin-bottom: 12px;
+    color: #92400e;
+  }
+  .notes ul {
+    list-style: none;
+    padding: 0;
+  }
+  .notes ul li {
+    padding: 5px 0;
+    padding-right: 20px;
+    position: relative;
+    font-size: 0.93rem;
+    color: #78350f;
+  }
+  .notes ul li::before {
+    content: "⚠";
+    position: absolute;
+    right: 0;
+    font-size: 0.85rem;
+  }
+  .inline-code {
+    background: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.85rem;
+    direction: ltr;
+    display: inline-block;
+  }
+  .divider {
+    height: 1px;
+    background: #e5e7eb;
+    margin: 36px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>מדריך הגדרת Google OAuth</h1>
+  <p class="subtitle">LevelUp English — התחברות עם חשבון Google דרך Supabase</p>
+
+  <div class="step">
+    <div class="step-number">1</div>
+    <div class="step-content">
+      <h3>כניסה ל-Google Cloud Console</h3>
+      <p>היכנס לכתובת:</p>
+      <div class="value-box">
+        <code>console.cloud.google.com</code>
+        <button class="copy-btn" onclick="copyText(this, 'https://console.cloud.google.com')">העתק</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-number">2</div>
+    <div class="step-content">
+      <h3>יצירת פרויקט חדש</h3>
+      <p>לחץ על בחירת הפרויקט בראש המסך ← <strong>New Project</strong> ← הזן את השם:</p>
+      <div class="value-box">
+        <code>LevelUp English</code>
+        <button class="copy-btn" onclick="copyText(this, 'LevelUp English')">העתק</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-number">3</div>
+    <div class="step-content">
+      <h3>הפעלת APIs נדרשים</h3>
+      <p>עבור ל-<span class="inline-code">APIs & Services → Library</span> וחפש והפעל:</p>
+      <ul>
+        <li><strong>Google+ API</strong></li>
+        <li><strong>People API</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-number">4</div>
+    <div class="step-content">
+      <h3>הגדרת OAuth Consent Screen</h3>
+      <p>עבור ל-<span class="inline-code">APIs & Services → OAuth consent screen</span></p>
+      <ul>
+        <li>בחר <strong>External</strong></li>
+        <li>שם האפליקציה: <strong>LevelUp English</strong></li>
+        <li>אימייל תמיכה: האימייל שלך</li>
+        <li>לחץ <strong>SAVE AND CONTINUE</strong> בכל השלבים עד הסוף</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-number">5</div>
+    <div class="step-content">
+      <h3>יצירת OAuth Credentials</h3>
+      <p>עבור ל-<span class="inline-code">Credentials → Create Credentials → OAuth client ID</span></p>
+      <p>בחר סוג: <strong>Web application</strong></p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-number">6</div>
+    <div class="step-content">
+      <h3>הגדרת כתובות מורשות</h3>
+      <span class="label">Authorized JavaScript origins:</span>
+      <div class="value-box">
+        <code>http://localhost:3000</code>
+        <button class="copy-btn" onclick="copyText(this, 'http://localhost:3000')">העתק</button>
+      </div>
+      <br>
+      <span class="label">Authorized redirect URI:</span>
+      <div class="value-box">
+        <code>https://lrycyexblvcukqoeeumy.supabase.co/auth/v1/callback</code>
+        <button class="copy-btn" onclick="copyText(this, 'https://lrycyexblvcukqoeeumy.supabase.co/auth/v1/callback')">העתק</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-number">7</div>
+    <div class="step-content">
+      <h3>העתקת Client ID ו-Client Secret</h3>
+      <p>לאחר היצירה יוצגו לך שני ערכים — העתק ושמור אותם. תצטרך אותם בשלב הבא.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="step">
+    <div class="step-number" style="background: #059669;">8</div>
+    <div class="step-content">
+      <h3>כניסה ל-Supabase Dashboard</h3>
+      <p>עבור ל-<span class="inline-code">Authentication → Providers → Google</span></p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-number" style="background: #059669;">9</div>
+    <div class="step-content">
+      <h3>הפעלת Google Provider</h3>
+      <p>הפעל את הטוגל של <strong>Google</strong></p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-number" style="background: #059669;">10</div>
+    <div class="step-content">
+      <h3>הדבקת Client ID ו-Client Secret</h3>
+      <p>הדבק את שני הערכים שהעתקת בשלב 7 בשדות המתאימים</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-number" style="background: #059669;">11</div>
+    <div class="step-content">
+      <h3>שמירה</h3>
+      <p>לחץ <strong>Save</strong> — וזהו! ההתחברות עם Google מוגדרת.</p>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h3>שים לב</h3>
+    <ul>
+      <li>כל עוד האפליקציה במצב <strong>Testing</strong>, רק משתמשים שנוספו כ-Test Users יוכלו להתחבר</li>
+      <li>כדי לפתוח לכולם: עבור ל-<strong>OAuth Consent Screen → PUBLISH APP</strong></li>
+      <li>הכתובת חייבת להיות מדויקת בתו, אחרת תקבל שגיאת <span class="inline-code">redirect_uri_mismatch</span></li>
+    </ul>
+  </div>
+</div>
+
+<script>
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const original = btn.textContent;
+    btn.textContent = 'הועתק!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = original;
+      btn.classList.remove('copied');
+    }, 1500);
+  });
+}
+</script>
+
+</body>
+</html>
