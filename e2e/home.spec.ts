@@ -15,19 +15,18 @@ test.describe("Homepage", () => {
     // Hero heading
     const heading = page.locator("h1");
     await expect(heading).toBeVisible();
-    await expect(heading).toContainText("real");
-    await expect(heading).toContainText("progress");
+    await expect(heading).toContainText("Real People");
 
     // CTA buttons
     const signupCta = page.locator('a[href="/signup"]', {
-      hasText: "Start now",
+      hasText: "Get Started Free",
     });
     await expect(signupCta).toBeVisible();
 
-    const loginCta = page.locator('a[href="/login"]', {
-      hasText: "I already have an account",
+    const placementCta = page.locator('a[href="/placement-test"]', {
+      hasText: "Take Placement Test",
     });
-    await expect(loginCta).toBeVisible();
+    await expect(placementCta).toBeVisible();
   });
 
   test("navigation links visible", async ({ page }) => {
@@ -46,12 +45,9 @@ test.describe("Homepage", () => {
     ).toBeVisible();
   });
 
-  test("CEFR level bar visible", async ({ page }) => {
-    // Check that all 6 CEFR levels are displayed
-    const levels = ["A1", "A2", "B1", "B2", "C1", "C2"];
-    for (const level of levels) {
-      await expect(page.getByText(level, { exact: true }).first()).toBeVisible();
-    }
+  test("features section visible", async ({ page }) => {
+    // Check that feature cards are displayed
+    await expect(page.getByText("CEFR level")).toBeVisible();
   });
 
   test("footer with copyright exists", async ({ page }) => {

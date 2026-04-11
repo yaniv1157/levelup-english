@@ -72,7 +72,7 @@ export default function HomePage() {
                 Get Started Free
               </Link>
               <Link
-                href="/placement"
+                href="/placement-test"
                 className="inline-flex items-center justify-center px-8 py-4 text-lg font-semibold rounded-xl transition-colors"
                 style={{
                   color: "#00B3BD",
