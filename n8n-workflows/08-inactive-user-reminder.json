@@ -21,13 +21,13 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.LEVELUP_APP_URL }}/api/webhooks/n8n",
+        "url": "https://levelup-english.vercel.app/api/webhooks/n8n",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "x-n8n-secret",
-              "value": "={{ $env.N8N_WEBHOOK_SECRET }}"
+              "value": "75da9bbe1c0ded5cd6e345e0bc83d43d1da86bbfbef81b952160723d866809d1"
             }
           ]
         },
@@ -94,13 +94,13 @@
     },
     {
       "parameters": {
-        "fromEmail": "={{ $env.SMTP_FROM_EMAIL || 'noreply@levelup-english.com' }}",
+        "fromEmail": "yaniv1157@gmail.com",
         "toEmail": "={{ $json.email }}",
         "subject": "We miss you at LevelUp! Come practice English",
         "emailType": "html",
         "html": "={{ $json.email_html }}",
         "options": {
-          "replyTo": "={{ $env.SMTP_REPLY_TO || 'support@levelup-english.com' }}"
+          "replyTo": "yaniv1157@gmail.com"
         }
       },
       "id": "send-reminder-email",
