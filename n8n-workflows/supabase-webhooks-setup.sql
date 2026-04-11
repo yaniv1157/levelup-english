@@ -6,7 +6,7 @@
 --
 -- Flow: Supabase → Vercel (public) → n8n (local or cloud)
 --
--- IMPORTANT: Replace YOUR_WEBHOOK_SECRET with the value of
+-- IMPORTANT: Replace 499c1ed31541e370762875d29aa24eb53c572e301cac28839247724265306691 with the value of
 -- SUPABASE_WEBHOOK_SECRET from your .env.local file.
 -- ============================================================
 
@@ -28,7 +28,7 @@ BEGIN
     ),
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'x-supabase-webhook-secret', 'YOUR_WEBHOOK_SECRET'
+      'x-supabase-webhook-secret', '499c1ed31541e370762875d29aa24eb53c572e301cac28839247724265306691'
     )
   );
   RETURN NEW;
@@ -56,7 +56,7 @@ BEGIN
     ),
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'x-supabase-webhook-secret', 'YOUR_WEBHOOK_SECRET'
+      'x-supabase-webhook-secret', '499c1ed31541e370762875d29aa24eb53c572e301cac28839247724265306691'
     )
   );
   RETURN NEW;
@@ -84,7 +84,7 @@ BEGIN
     ),
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'x-supabase-webhook-secret', 'YOUR_WEBHOOK_SECRET'
+      'x-supabase-webhook-secret', '499c1ed31541e370762875d29aa24eb53c572e301cac28839247724265306691'
     )
   );
   RETURN NEW;
@@ -112,7 +112,7 @@ BEGIN
     ),
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'x-supabase-webhook-secret', 'YOUR_WEBHOOK_SECRET'
+      'x-supabase-webhook-secret', '499c1ed31541e370762875d29aa24eb53c572e301cac28839247724265306691'
     )
   );
   RETURN NEW;
