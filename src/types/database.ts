@@ -5,6 +5,20 @@ export type ConversationType = "video" | "voice" | "text";
 export type MessageType = "text" | "voice_note" | "call_request";
 export type ArticleTopic = "technology" | "health" | "travel" | "business" | "culture" | "sports" | "science" | "food" | "small_talk" | "work_life" | "daily_life";
 
+export interface NotificationPreferences {
+  welcome_email: boolean;
+  call_notifications: boolean;
+  weekly_summary: boolean;
+  inactive_reminders: boolean;
+}
+
+export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
+  welcome_email: true,
+  call_notifications: true,
+  weekly_summary: true,
+  inactive_reminders: true,
+};
+
 export interface Profile {
   id: string;
   user_id: string;
@@ -21,6 +35,7 @@ export interface Profile {
   total_calls: number;
   is_online: boolean;
   last_seen_at: string | null;
+  notification_preferences: NotificationPreferences;
   created_at: string;
   updated_at: string;
 }

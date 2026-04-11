@@ -1,0 +1,185 @@
+{
+  "name": "LevelUp - Inactive User Reminder",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "daily-cron",
+      "name": "Every Day 10 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.LEVELUP_APP_URL }}/api/webhooks/n8n",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-n8n-secret",
+              "value": "={{ $env.N8N_WEBHOOK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "action",
+              "value": "get_inactive_with_emails"
+            },
+            {
+              "name": "days",
+              "value": "7"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fetch-inactive",
+      "name": "Fetch Inactive Users",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "users",
+        "options": {}
+      },
+      "id": "split-users",
+      "name": "Split Into Individual Users",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "check-inactive-pref",
+              "leftValue": "={{ $json.notification_preferences?.inactive_reminders }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-reminders-enabled",
+      "name": "Reminders Enabled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [920, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.SMTP_FROM_EMAIL || 'noreply@levelup-english.com' }}",
+        "toEmail": "={{ $json.email }}",
+        "subject": "We miss you at LevelUp! Come practice English",
+        "emailType": "html",
+        "html": "={{ $json.email_html }}",
+        "options": {
+          "replyTo": "={{ $env.SMTP_REPLY_TO || 'support@levelup-english.com' }}"
+        }
+      },
+      "id": "send-reminder-email",
+      "name": "Send Reminder Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1140, 260],
+      "credentials": {
+        "smtp": {
+          "id": "SMTP_CREDENTIAL_ID",
+          "name": "LevelUp SMTP"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every Day 10 AM": {
+      "main": [
+        [
+          {
+            "node": "Fetch Inactive Users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Inactive Users": {
+      "main": [
+        [
+          {
+            "node": "Split Into Individual Users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Into Individual Users": {
+      "main": [
+        [
+          {
+            "node": "Reminders Enabled?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reminders Enabled?": {
+      "main": [
+        [
+          {
+            "node": "Send Reminder Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "LevelUp English"
+    }
+  ],
+  "pinData": {},
+  "_setup_notes": {
+    "description": "Runs daily at 10 AM. Finds users inactive for 7+ days and sends a reminder email.",
+    "trigger": "Cron — every day at 10:00",
+    "env_vars_required": [
+      "LEVELUP_APP_URL",
+      "N8N_WEBHOOK_SECRET",
+      "SMTP_FROM_EMAIL"
+    ]
+  }
+}

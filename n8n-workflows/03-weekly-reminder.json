@@ -1,0 +1,7 @@
+{
+  "name": "LevelUp - Weekly Reminder",
+  "n8n_id": "DIXlGDVxvvkejSPH",
+  "description": "Every Monday at 9AM, emails users who haven't had a call in 7+ days",
+  "trigger": "Schedule - Every Monday 9:00 AM (Asia/Jerusalem)",
+  "notes": "Configure SMTP credentials and set LEVELUP_APP_URL + N8N_WEBHOOK_SECRET in n8n environment variables"
+}

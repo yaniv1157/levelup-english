@@ -3,7 +3,8 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
-import type { Profile, ArticleTopic } from "@/types/database";
+import type { Profile, ArticleTopic, NotificationPreferences } from "@/types/database";
+import { DEFAULT_NOTIFICATION_PREFERENCES } from "@/types/database";
 
 const LANGUAGES = [
   "English",
@@ -109,6 +110,9 @@ export default function SettingsPage() {
   >({});
   const [weeklyCallsTarget, setWeeklyCallsTarget] = useState(3);
   const [preferredTopics, setPreferredTopics] = useState<ArticleTopic[]>([]);
+  const [notificationPrefs, setNotificationPrefs] = useState<NotificationPreferences>(
+    DEFAULT_NOTIFICATION_PREFERENCES,
+  );
 
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const initialLoadDoneRef = useRef(false);
@@ -148,6 +152,10 @@ export default function SettingsPage() {
         );
         setWeeklyCallsTarget(p.weekly_calls_target ?? 3);
         setPreferredTopics(p.preferred_topics ?? []);
+        setNotificationPrefs(
+          (p.notification_preferences as NotificationPreferences) ??
+            DEFAULT_NOTIFICATION_PREFERENCES,
+        );
       } else {
         // Auto-detect timezone for new profiles
         setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone);
@@ -196,6 +204,7 @@ export default function SettingsPage() {
       available_hours: availableHours,
       weekly_calls_target: weeklyCallsTarget,
       preferred_topics: preferredTopics,
+      notification_preferences: notificationPrefs,
       updated_at: new Date().toISOString(),
     };
 
@@ -220,6 +229,7 @@ export default function SettingsPage() {
     availableHours,
     weeklyCallsTarget,
     preferredTopics,
+    notificationPrefs,
   ]);
 
   // Debounced auto-save
@@ -264,6 +274,14 @@ export default function SettingsPage() {
     setPreferredTopics((prev) =>
       prev.includes(topic) ? prev.filter((t) => t !== topic) : [...prev, topic]
     );
+  };
+
+  // Toggle notification preference
+  const toggleNotificationPref = (key: keyof NotificationPreferences) => {
+    setNotificationPrefs((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
   };
 
   // Delete account
@@ -576,6 +594,75 @@ export default function SettingsPage() {
                 </button>
               );
             })}
+          </div>
+        </div>
+
+        {/* Notification Preferences section */}
+        <div className="bg-white rounded-xl border border-[#E5E8ED] p-6 mb-5">
+          <h2 className="text-lg font-semibold text-[#313140] mb-2">
+            Email Notifications
+          </h2>
+          <p className="text-base text-[#515164] mb-6">
+            Choose which emails you want to receive
+          </p>
+
+          <div className="space-y-4">
+            {([
+              {
+                key: "welcome_email" as const,
+                label: "Welcome Email",
+                description: "Receive a welcome email when you sign up",
+              },
+              {
+                key: "call_notifications" as const,
+                label: "Call Request Notifications",
+                description: "Get notified when someone wants to practice with you",
+              },
+              {
+                key: "weekly_summary" as const,
+                label: "Weekly Progress Summary",
+                description: "Receive a summary of your weekly activity every Sunday",
+              },
+              {
+                key: "inactive_reminders" as const,
+                label: "Inactive Reminders",
+                description: "Get a reminder if you haven't practiced in a while",
+              },
+            ]).map((item) => (
+              <div
+                key={item.key}
+                className="flex items-center justify-between py-3 border-b border-[#F5F6F9] last:border-b-0"
+              >
+                <div className="flex-1 pr-4">
+                  <p className="text-base font-medium text-[#313140]">
+                    {item.label}
+                  </p>
+                  <p className="text-sm text-[#515164] mt-0.5">
+                    {item.description}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={notificationPrefs[item.key] ? "true" : "false"}
+                  aria-label={`Toggle ${item.label}`}
+                  onClick={() => toggleNotificationPref(item.key)}
+                  className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#FF4438]/20 focus:ring-offset-2 ${
+                    notificationPrefs[item.key]
+                      ? "bg-[#FF4438]"
+                      : "bg-[#E5E8ED]"
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
+                      notificationPrefs[item.key]
+                        ? "translate-x-5"
+                        : "translate-x-0"
+                    }`}
+                  />
+                </button>
+              </div>
+            ))}
           </div>
         </div>
 

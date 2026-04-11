@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import { createClient } from "@/lib/supabase-browser";
+import { PronunciationButton } from "@/components/ui/PronunciationButton";
 
 interface PhoneticEntry {
   text?: string;
@@ -187,10 +188,11 @@ export function TranslatorPanel() {
 
         {result && !loading && (
           <div className="space-y-1">
-            <div className="flex items-baseline gap-1.5 flex-wrap">
+            <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-base font-bold text-foreground">
                 {result.word}
               </span>
+              <PronunciationButton text={result.word} size="sm" />
               {result.phonetic && (
                 <span className="text-xs text-muted">{result.phonetic}</span>
               )}

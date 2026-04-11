@@ -1,0 +1,210 @@
+{
+  "name": "LevelUp - Call Request Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "levelup-new-call",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook - New Call Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [260, 300],
+      "webhookId": "levelup-new-call"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "check-pending",
+              "leftValue": "={{ $json.body.record.status }}",
+              "rightValue": "pending",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-pending-status",
+      "name": "Is Pending?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.LEVELUP_APP_URL }}/api/webhooks/n8n",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-n8n-secret",
+              "value": "={{ $env.N8N_WEBHOOK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "action",
+              "value": "get_call_request_data"
+            },
+            {
+              "name": "caller_id",
+              "value": "={{ $('Webhook - New Call Request').item.json.body.record.caller_id }}"
+            },
+            {
+              "name": "callee_id",
+              "value": "={{ $('Webhook - New Call Request').item.json.body.record.callee_id }}"
+            },
+            {
+              "name": "conversation_type",
+              "value": "={{ $('Webhook - New Call Request').item.json.body.record.type }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fetch-call-data",
+      "name": "Fetch Caller & Callee Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 260]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "check-call-notif",
+              "leftValue": "={{ $json.callee_notification_preferences?.call_notifications }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-notifications",
+      "name": "Check Call Notifications Enabled",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [920, 260]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.SMTP_FROM_EMAIL || 'noreply@levelup-english.com' }}",
+        "toEmail": "={{ $json.callee_email }}",
+        "subject": "={{ $json.caller_name || 'Someone' }} wants to practice English with you!",
+        "emailType": "html",
+        "html": "={{ $json.email_html }}",
+        "options": {
+          "replyTo": "={{ $env.SMTP_REPLY_TO || 'support@levelup-english.com' }}"
+        }
+      },
+      "id": "send-call-notification",
+      "name": "Send Call Notification Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1140, 220],
+      "credentials": {
+        "smtp": {
+          "id": "SMTP_CREDENTIAL_ID",
+          "name": "LevelUp SMTP"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook - New Call Request": {
+      "main": [
+        [
+          {
+            "node": "Is Pending?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Pending?": {
+      "main": [
+        [
+          {
+            "node": "Fetch Caller & Callee Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Fetch Caller & Callee Data": {
+      "main": [
+        [
+          {
+            "node": "Check Call Notifications Enabled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Call Notifications Enabled": {
+      "main": [
+        [
+          {
+            "node": "Send Call Notification Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "LevelUp English"
+    }
+  ],
+  "pinData": {},
+  "_setup_notes": {
+    "description": "Sends email to callee when a new pending conversation/call request is created.",
+    "webhook_path": "/webhook/levelup-new-call",
+    "supabase_trigger": "conversations INSERT (status=pending) via pg_net → Vercel → n8n",
+    "replaces": "01-new-call-request.json (old stub)",
+    "env_vars_required": [
+      "LEVELUP_APP_URL",
+      "N8N_WEBHOOK_SECRET",
+      "SMTP_FROM_EMAIL"
+    ]
+  }
+}

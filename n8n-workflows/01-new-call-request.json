@@ -1,0 +1,9 @@
+{
+  "name": "LevelUp - New Call Request Notification",
+  "n8n_id": "IvUG4Nk9DLUC5rDr",
+  "description": "Sends email to callee when a new pending conversation is created",
+  "webhook_path": "/webhook/levelup-new-call",
+  "supabase_table": "conversations",
+  "supabase_event": "INSERT",
+  "notes": "Configure SMTP credentials and set LEVELUP_APP_URL + N8N_WEBHOOK_SECRET in n8n environment variables"
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import type { WordLookupResult } from "@/hooks/useWordLookup";
+import { PronunciationButton } from "@/components/ui/PronunciationButton";
 
 interface WordDefinitionCardProps {
   result: WordLookupResult | null;
@@ -66,11 +67,12 @@ export function WordDefinitionCard({
         {/* Result */}
         {result && !loading && (
           <div className="space-y-1.5">
-            {/* Word + phonetic + part of speech */}
-            <div className="flex items-baseline gap-2 flex-wrap">
+            {/* Word + phonetic + part of speech + pronunciation */}
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="text-lg font-bold text-foreground">
                 {result.word}
               </span>
+              <PronunciationButton text={result.word} size="sm" />
               {result.phonetic && (
                 <span className="text-base text-muted">{result.phonetic}</span>
               )}

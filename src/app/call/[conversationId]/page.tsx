@@ -8,6 +8,8 @@ import { RatingModal } from "@/components/RatingModal";
 import { WordDefinitionCard } from "@/components/WordDefinitionCard";
 import { TranslatorPanel } from "@/components/TranslatorPanel";
 import { useWordLookup } from "@/hooks/useWordLookup";
+import { PronunciationButton } from "@/components/ui/PronunciationButton";
+import { useTextToSpeech } from "@/hooks/useTextToSpeech";
 import type {
   Conversation,
   Article,
@@ -39,6 +41,48 @@ function generateRoomName(cefrLevel: string): string {
 }
 
 type CallPhase = "loading" | "waiting" | "topic" | "call" | "rating" | "error";
+
+/** Button to read the full article body aloud */
+function ReadArticleButton({ text }: { text: string }) {
+  const { speak, stop, isPlaying, isSupported } = useTextToSpeech(0.85, 1);
+
+  if (!isSupported) return null;
+
+  const handleClick = () => {
+    if (isPlaying) {
+      stop();
+    } else {
+      speak(text);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+        isPlaying
+          ? "bg-primary text-white animate-pulse"
+          : "bg-primary/10 text-primary hover:bg-primary/20"
+      }`}
+    >
+      <svg
+        className="w-4 h-4"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        strokeWidth={2}
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M15.536 8.464a5 5 0 010 7.072M17.95 6.05a8 8 0 010 11.9M6.5 8.5H4a1 1 0 00-1 1v5a1 1 0 001 1h2.5l4.5 4V4.5l-4.5 4z"
+        />
+      </svg>
+      {isPlaying ? "Stop Reading" : "Read Article"}
+    </button>
+  );
+}
 
 export default function CallPage() {
   const params = useParams();
@@ -337,9 +381,16 @@ export default function CallPage() {
                 {article.word_count} words
               </span>
             </div>
-            <h2 className="text-xl font-bold text-foreground leading-snug">
-              {article.title}
-            </h2>
+            <div className="flex items-start gap-2">
+              <h2 className="text-xl font-bold text-foreground leading-snug">
+                {article.title}
+              </h2>
+              <PronunciationButton
+                text={article.title}
+                size="md"
+                label="Listen to title"
+              />
+            </div>
           </div>
 
           {/* Article body */}
@@ -347,6 +398,9 @@ export default function CallPage() {
             <p className="text-base text-foreground leading-relaxed whitespace-pre-line">
               {article.body}
             </p>
+            <div className="mt-3">
+              <ReadArticleButton text={article.body} />
+            </div>
           </div>
 
           {/* Vocabulary */}
@@ -359,11 +413,12 @@ export default function CallPage() {
                 {article.vocabulary.map((item, index) => (
                   <div
                     key={index}
-                    className="flex gap-2 p-3 rounded-xl bg-background-subtle border border-border"
+                    className="flex items-center gap-2 p-3 rounded-xl bg-background-subtle border border-border"
                   >
                     <span className="font-semibold text-primary text-base">
                       {item.word}
                     </span>
+                    <PronunciationButton text={item.word} size="sm" />
                     <span className="text-base text-muted">
                       &mdash; {item.definition}
                     </span>

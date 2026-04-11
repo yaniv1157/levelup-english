@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo, useRef } from "react";
 import { createClient } from "@/lib/supabase-browser";
 import type { VocabularyBankEntry } from "@/types/database";
+import { PronunciationButton } from "@/components/ui/PronunciationButton";
 
 type SortOption = "newest" | "most_looked_up" | "alphabetical";
 type ExportFormat = "word" | "pdf";
@@ -299,11 +300,12 @@ export default function VocabularyPage() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
-                  {/* Word + part of speech */}
+                  {/* Word + pronunciation + part of speech */}
                   <div className="flex items-center gap-2 flex-wrap mb-1.5">
                     <span className="text-lg font-semibold text-foreground">
                       {entry.word}
                     </span>
+                    <PronunciationButton text={entry.word} size="sm" />
                     {entry.phonetic && (
                       <span className="text-sm text-muted">
                         {entry.phonetic}
