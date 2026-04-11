@@ -8,6 +8,7 @@ import type { Profile } from "@/types/database";
 
 const NAV_LINKS = [
   { href: "/members", label: "Members" },
+  { href: "/vocabulary", label: "Vocabulary" },
   { href: "/chat", label: "Chat" },
 ];
 

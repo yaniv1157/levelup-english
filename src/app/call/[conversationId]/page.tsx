@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
 import { JitsiCall } from "@/components/JitsiCall";
 import { RatingModal } from "@/components/RatingModal";
+import { WordDefinitionCard } from "@/components/WordDefinitionCard";
+import { TranslatorPanel } from "@/components/TranslatorPanel";
+import { useWordLookup } from "@/hooks/useWordLookup";
 import type {
   Conversation,
   Article,
@@ -14,10 +17,13 @@ import type {
 } from "@/types/database";
 
 const TOPICS: { value: ArticleTopic; label: string; icon: string }[] = [
+  { value: "small_talk", label: "Small Talk", icon: "💬" },
+  { value: "daily_life", label: "Daily Life", icon: "🏠" },
+  { value: "work_life", label: "Work & Career", icon: "💼" },
   { value: "technology", label: "Technology", icon: "💻" },
   { value: "health", label: "Health", icon: "🏥" },
   { value: "travel", label: "Travel", icon: "✈️" },
-  { value: "business", label: "Business", icon: "💼" },
+  { value: "business", label: "Business", icon: "📊" },
   { value: "culture", label: "Culture", icon: "🎭" },
   { value: "sports", label: "Sports", icon: "⚽" },
   { value: "science", label: "Science", icon: "🔬" },
@@ -51,6 +57,25 @@ export default function CallPage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [showRating, setShowRating] = useState(false);
   const [partnerId, setPartnerId] = useState<string | null>(null);
+  const [lookupInput, setLookupInput] = useState("");
+  const lookupInputRef = useRef<HTMLInputElement | null>(null);
+
+  const {
+    result: wordResult,
+    loading: wordLoading,
+    error: wordError,
+    lookupWord,
+    dismiss: dismissWord,
+  } = useWordLookup();
+
+  const handleLookupSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const trimmed = lookupInput.trim();
+    if (!trimmed) return;
+    lookupWord(trimmed);
+    setLookupInput("");
+    lookupInputRef.current?.focus();
+  };
 
   // Load conversation data
   useEffect(() => {
@@ -334,8 +359,8 @@ export default function CallPage() {
           </div>
 
           {/* Content panel — 40% on desktop */}
-          <div className="lg:w-[40%] h-[50vh] lg:h-full overflow-y-auto">
-            <div className="bg-card rounded-xl border border-border p-6 h-full">
+          <div className="lg:w-[40%] h-[50vh] lg:h-full flex flex-col">
+            <div className="bg-card rounded-xl border border-border p-6 flex-1 overflow-y-auto">
               {article ? (
                 <div className="space-y-6">
                   {/* Article header */}
@@ -431,6 +456,43 @@ export default function CallPage() {
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* Translator panel */}
+            <div className="mt-3 shrink-0">
+              <TranslatorPanel />
+            </div>
+
+            {/* Word Lookup bar */}
+            <div className="mt-3 relative">
+              <WordDefinitionCard
+                result={wordResult}
+                loading={wordLoading}
+                error={wordError}
+                onDismiss={dismissWord}
+              />
+              <form onSubmit={handleLookupSubmit} className="flex gap-2">
+                <div className="relative flex-1">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lg" role="img" aria-label="book">
+                    {"\uD83D\uDCD6"}
+                  </span>
+                  <input
+                    ref={lookupInputRef}
+                    type="text"
+                    value={lookupInput}
+                    onChange={(e) => setLookupInput(e.target.value)}
+                    placeholder="Look up a word..."
+                    className="w-full pl-10 pr-4 py-2.5 border border-border rounded-lg text-base text-foreground placeholder:text-muted bg-white focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={!lookupInput.trim() || wordLoading}
+                  className="shrink-0 px-4 py-2.5 bg-primary text-white text-base font-medium rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Define
+                </button>
+              </form>
             </div>
           </div>
         </div>

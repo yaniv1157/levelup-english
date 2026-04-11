@@ -3,7 +3,7 @@ export type CefrLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 export type ConversationStatus = "pending" | "active" | "completed" | "cancelled";
 export type ConversationType = "video" | "voice" | "text";
 export type MessageType = "text" | "voice_note" | "call_request";
-export type ArticleTopic = "technology" | "health" | "travel" | "business" | "culture" | "sports" | "science" | "food";
+export type ArticleTopic = "technology" | "health" | "travel" | "business" | "culture" | "sports" | "science" | "food" | "small_talk" | "work_life" | "daily_life";
 
 export interface Profile {
   id: string;
@@ -86,6 +86,19 @@ export interface Message {
   created_at: string;
 }
 
+export interface VocabularyBankEntry {
+  id: string;
+  user_id: string;
+  word: string;
+  phonetic: string | null;
+  part_of_speech: string | null;
+  definition: string;
+  example: string | null;
+  context: string | null;
+  looked_up_count: number;
+  created_at: string;
+}
+
 export interface PlacementQuestion {
   question: string;
   options: [string, string, string, string];
@@ -132,6 +145,30 @@ export interface Database {
         Row: Message;
         Insert: Omit<Message, "id" | "created_at">;
         Update: Partial<Message>;
+        Relationships: [];
+      };
+      vocabulary_bank: {
+        Row: VocabularyBankEntry;
+        Insert: {
+          user_id: string;
+          word: string;
+          phonetic?: string | null;
+          part_of_speech?: string | null;
+          definition?: string | null;
+          example?: string | null;
+          context?: string | null;
+          looked_up_count?: number;
+        };
+        Update: {
+          user_id?: string;
+          word?: string;
+          phonetic?: string | null;
+          part_of_speech?: string | null;
+          definition?: string | null;
+          example?: string | null;
+          context?: string | null;
+          looked_up_count?: number;
+        };
         Relationships: [];
       };
     };

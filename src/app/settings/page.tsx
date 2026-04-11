@@ -28,6 +28,9 @@ const LANGUAGES = [
 ];
 
 const TOPICS: { value: ArticleTopic; label: string }[] = [
+  { value: "small_talk", label: "Small Talk" },
+  { value: "daily_life", label: "Daily Life" },
+  { value: "work_life", label: "Work & Career" },
   { value: "technology", label: "Technology" },
   { value: "health", label: "Health" },
   { value: "travel", label: "Travel" },

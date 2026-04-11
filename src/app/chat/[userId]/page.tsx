@@ -246,7 +246,7 @@ export default function ChatPage({
       </div>
 
       {/* Input area */}
-      <div className="shrink-0 border-t border-border bg-white px-4 sm:px-6 py-3">
+      <div className="shrink-0 border-t border-border bg-white px-4 sm:px-6 py-3 relative">
         <div className="flex items-end gap-3">
           <textarea
             ref={inputRef}
