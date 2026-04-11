@@ -64,7 +64,7 @@ export function ChatBubble({ message, isOwn }: ChatBubbleProps) {
                 </button>
                 <button
                   type="button"
-                  className="flex-1 py-2.5 px-4 bg-gray-200 text-foreground text-base font-medium rounded-xl hover:bg-gray-300 transition-colors"
+                  className="flex-1 py-2.5 px-4 bg-background-subtle text-foreground text-base font-medium rounded-xl hover:bg-border transition-colors"
                 >
                   Decline
                 </button>
@@ -95,8 +95,8 @@ export function ChatBubble({ message, isOwn }: ChatBubbleProps) {
         <div
           className={`px-4 py-2.5 ${
             isOwn
-              ? "bg-primary text-white rounded-2xl rounded-br-md"
-              : "bg-gray-100 text-foreground rounded-2xl rounded-bl-md"
+              ? "bg-primary text-white rounded-2xl rounded-tr-sm"
+              : "bg-background-subtle text-foreground rounded-2xl rounded-tl-sm"
           }`}
         >
           {message.type === "voice_note" ? (

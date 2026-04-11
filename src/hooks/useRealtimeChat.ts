@@ -45,6 +45,22 @@ export function useRealtimeChat(chatPartnerId: string): UseRealtimeChatReturn {
     fetchCurrentProfile();
   }, []);
 
+  // Mark messages as read
+  const markMessagesAsRead = useCallback(
+    async (myId: string, partnerId: string) => {
+      const supabase = supabaseRef.current;
+      const now = new Date().toISOString();
+
+      await supabase
+        .from("messages")
+        .update({ read_at: now } as never)
+        .eq("sender_id", partnerId)
+        .eq("receiver_id", myId)
+        .is("read_at", null);
+    },
+    []
+  );
+
   // Load initial messages
   useEffect(() => {
     if (!currentProfileId || !chatPartnerId) return;
@@ -76,23 +92,7 @@ export function useRealtimeChat(chatPartnerId: string): UseRealtimeChatReturn {
     };
 
     loadMessages();
-  }, [currentProfileId, chatPartnerId]);
-
-  // Mark messages as read
-  const markMessagesAsRead = useCallback(
-    async (myId: string, partnerId: string) => {
-      const supabase = supabaseRef.current;
-      const now = new Date().toISOString();
-
-      await supabase
-        .from("messages")
-        .update({ read_at: now } as never)
-        .eq("sender_id", partnerId)
-        .eq("receiver_id", myId)
-        .is("read_at", null);
-    },
-    []
-  );
+  }, [currentProfileId, chatPartnerId, markMessagesAsRead]);
 
   // Subscribe to real-time INSERT events
   useEffect(() => {

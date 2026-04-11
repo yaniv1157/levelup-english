@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { createClient } from "@/lib/supabase-browser";
 import type { VocabularyBankEntry } from "@/types/database";
 
@@ -13,38 +13,46 @@ export default function VocabularyPage() {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortOption>("newest");
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [showExportMenu, setShowExportMenu] = useState(false);
-
-  const supabase = createClient();
-
-  const fetchWords = useCallback(async () => {
-    setLoading(true);
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      setLoading(false);
-      return;
-    }
-
-    const { data, error } = await supabase
-      .from("vocabulary_bank")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (!error && data) {
-      setWords(data);
-    }
-    setLoading(false);
-  }, [supabase]);
+  const didFetchRef = useRef(false);
 
   useEffect(() => {
+    if (didFetchRef.current) return;
+    didFetchRef.current = true;
+
+    let cancelled = false;
+
+    const fetchWords = async () => {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user || cancelled) {
+        if (!cancelled) setLoading(false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("vocabulary_bank")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (!cancelled && !error && data) {
+        setWords(data);
+      }
+      if (!cancelled) setLoading(false);
+    };
+
     fetchWords();
-  }, [fetchWords]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleDelete = async (id: string) => {
     setDeletingId(id);
+    const supabase = createClient();
     const { error } = await supabase
       .from("vocabulary_bank")
       .delete()
@@ -83,19 +91,6 @@ export default function VocabularyPage() {
         return filtered;
     }
   }, [words, search, sort]);
-
-  const lastLookedUp = useMemo(() => {
-    if (words.length === 0) return null;
-    const sorted = [...words].sort(
-      (a, b) =>
-        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-    );
-    return new Date(sorted[0].created_at).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-  }, [words]);
 
   const buildHtmlContent = () => {
     const date = new Date().toLocaleDateString("en-US", {
@@ -136,7 +131,6 @@ export default function VocabularyPage() {
   };
 
   const handleExport = (format: ExportFormat) => {
-    setShowExportMenu(false);
     const html = buildHtmlContent();
 
     if (format === "word") {
@@ -155,7 +149,6 @@ export default function VocabularyPage() {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
     } else {
-      // PDF: open styled HTML in new tab for printing
       const blob = new Blob([html], { type: "text/html" });
       const url = URL.createObjectURL(blob);
       const printWindow = window.open(url, "_blank");
@@ -168,16 +161,9 @@ export default function VocabularyPage() {
     }
   };
 
-  const formatDate = (dateString: string) =>
-    new Date(dateString).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
         <div className="flex items-center justify-center gap-3">
           <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
           <span className="text-lg text-muted">Loading your vocabulary...</span>
@@ -187,111 +173,51 @@ export default function VocabularyPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
-            <svg
-              className="w-5 h-5 text-primary"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-              />
-            </svg>
-          </div>
           <h1 className="text-3xl font-bold text-foreground">My Vocabulary</h1>
+          {words.length > 0 && (
+            <span className="inline-flex items-center justify-center min-w-[32px] h-7 px-2.5 bg-primary/10 text-primary text-sm font-semibold rounded-full">
+              {words.length}
+            </span>
+          )}
         </div>
 
+        {/* Export buttons */}
         {words.length > 0 && (
-          <div className="relative">
+          <div className="flex items-center gap-2">
             <button
-              onClick={() => setShowExportMenu((prev) => !prev)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-secondary text-white text-base font-medium rounded-lg hover:bg-secondary-hover transition-colors"
+              type="button"
+              onClick={() => handleExport("word")}
+              className="inline-flex items-center gap-2 px-4 py-2.5 border border-border rounded-xl text-base font-medium text-foreground hover:bg-background-subtle transition-colors"
             >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
+              <svg className="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
-              Export
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
+              Export to Word
             </button>
-
-            {showExportMenu && (
-              <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-border z-20 py-1">
-                <button
-                  onClick={() => handleExport("word")}
-                  className="w-full text-left px-4 py-3 text-base text-foreground hover:bg-gray-50 transition-colors flex items-center gap-3"
-                >
-                  <span className="text-lg">📝</span>
-                  Word (.doc)
-                </button>
-                <button
-                  onClick={() => handleExport("pdf")}
-                  className="w-full text-left px-4 py-3 text-base text-foreground hover:bg-gray-50 transition-colors flex items-center gap-3"
-                >
-                  <span className="text-lg">📄</span>
-                  PDF
-                </button>
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={() => handleExport("pdf")}
+              className="inline-flex items-center gap-2 px-4 py-2.5 border border-border rounded-xl text-base font-medium text-foreground hover:bg-background-subtle transition-colors"
+            >
+              <svg className="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Export to PDF
+            </button>
           </div>
         )}
       </div>
 
-      {/* Stats Bar */}
-      {words.length > 0 && (
-        <div className="flex flex-wrap items-center gap-6 mb-8 p-4 bg-gray-50 rounded-xl border border-border">
-          <div className="flex items-center gap-2">
-            <span className="text-base font-semibold text-foreground">
-              {words.length}
-            </span>
-            <span className="text-base text-muted">words saved</span>
-          </div>
-          {lastLookedUp && (
-            <div className="flex items-center gap-2">
-              <span className="text-base text-muted">Last looked up:</span>
-              <span className="text-base font-semibold text-foreground">
-                {lastLookedUp}
-              </span>
-            </div>
-          )}
-        </div>
-      )}
-
       {/* Search & Sort */}
       {words.length > 0 && (
-        <div className="flex flex-col sm:flex-row gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row gap-3 mb-6">
           <div className="relative flex-1">
             <svg
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -308,14 +234,16 @@ export default function VocabularyPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search words, definitions..."
-              className="w-full pl-10 pr-4 py-3 text-base bg-white border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
+              className="w-full pl-11 pr-4 py-3 text-base bg-background-subtle border-none rounded-full text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors"
             />
           </div>
 
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortOption)}
-            className="px-4 py-3 text-base bg-white border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
+            title="Sort vocabulary"
+            aria-label="Sort vocabulary"
+            className="px-4 py-3 text-base bg-card border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors text-foreground"
           >
             <option value="newest">Newest first</option>
             <option value="most_looked_up">Most looked up</option>
@@ -327,9 +255,9 @@ export default function VocabularyPage() {
       {/* Empty State */}
       {words.length === 0 && (
         <div className="text-center py-20">
-          <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
+          <div className="w-20 h-20 bg-background-subtle rounded-2xl flex items-center justify-center mx-auto mb-6">
             <svg
-              className="w-8 h-8 text-muted"
+              className="w-10 h-10 text-muted"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -337,7 +265,7 @@ export default function VocabularyPage() {
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                strokeWidth={2}
+                strokeWidth={1.5}
                 d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
               />
             </svg>
@@ -361,166 +289,74 @@ export default function VocabularyPage() {
         </div>
       )}
 
-      {/* Desktop Table */}
+      {/* Word Cards — single column, full width */}
       {filteredAndSorted.length > 0 && (
-        <div className="hidden lg:block overflow-x-auto rounded-xl border border-border">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-gray-50 border-b border-border">
-                <th className="text-left px-4 py-3 text-base font-semibold text-foreground w-10">
-                  #
-                </th>
-                <th className="text-left px-4 py-3 text-base font-semibold text-foreground">
-                  Word
-                </th>
-                <th className="text-left px-4 py-3 text-base font-semibold text-foreground">
-                  Part of Speech
-                </th>
-                <th className="text-left px-4 py-3 text-base font-semibold text-foreground">
-                  Definition
-                </th>
-                <th className="text-left px-4 py-3 text-base font-semibold text-foreground">
-                  Example
-                </th>
-                <th className="text-center px-4 py-3 text-base font-semibold text-foreground">
-                  Looked Up
-                </th>
-                <th className="text-left px-4 py-3 text-base font-semibold text-foreground">
-                  Date Added
-                </th>
-                <th className="px-4 py-3 w-12" />
-              </tr>
-            </thead>
-            <tbody>
-              {filteredAndSorted.map((entry, index) => (
-                <tr
-                  key={entry.id}
-                  className="border-b border-border last:border-b-0 hover:bg-gray-50 transition-colors"
-                >
-                  <td className="px-4 py-4 text-base text-muted">{index + 1}</td>
-                  <td className="px-4 py-4">
-                    <span className="text-base font-bold text-foreground">
+        <div className="flex flex-col gap-3">
+          {filteredAndSorted.map((entry) => (
+            <div
+              key={entry.id}
+              className="bg-card p-5 rounded-xl border border-border shadow-sm hover:shadow-md transition-shadow"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  {/* Word + part of speech */}
+                  <div className="flex items-center gap-2 flex-wrap mb-1.5">
+                    <span className="text-lg font-semibold text-foreground">
                       {entry.word}
                     </span>
                     {entry.phonetic && (
-                      <span className="ml-2 text-base text-muted">
+                      <span className="text-sm text-muted">
                         {entry.phonetic}
                       </span>
                     )}
-                  </td>
-                  <td className="px-4 py-4">
-                    <span className="text-base italic text-muted">
-                      {entry.part_of_speech || "—"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-4 text-base text-foreground max-w-xs">
-                    {entry.definition}
-                  </td>
-                  <td className="px-4 py-4 text-base text-muted max-w-xs">
-                    {entry.example || "—"}
-                  </td>
-                  <td className="px-4 py-4 text-center">
-                    <span className="inline-flex items-center justify-center min-w-[28px] px-2 py-0.5 bg-primary/10 text-primary text-base font-semibold rounded-full">
-                      {entry.looked_up_count}
-                    </span>
-                  </td>
-                  <td className="px-4 py-4 text-base text-muted whitespace-nowrap">
-                    {formatDate(entry.created_at)}
-                  </td>
-                  <td className="px-4 py-4">
-                    <button
-                      onClick={() => handleDelete(entry.id)}
-                      disabled={deletingId === entry.id}
-                      className="p-2 rounded-lg text-muted hover:text-error hover:bg-red-50 transition-colors disabled:opacity-50"
-                      title="Delete word"
-                    >
-                      <svg
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                        />
-                      </svg>
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {/* Mobile Cards */}
-      {filteredAndSorted.length > 0 && (
-        <div className="lg:hidden flex flex-col gap-4">
-          {filteredAndSorted.map((entry, index) => (
-            <div
-              key={entry.id}
-              className="bg-white p-5 rounded-xl border border-border"
-            >
-              <div className="flex items-start justify-between gap-3 mb-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-base text-muted">{index + 1}.</span>
-                    <span className="text-lg font-bold text-foreground">
-                      {entry.word}
-                    </span>
-                    {entry.phonetic && (
-                      <span className="text-base text-muted">
-                        {entry.phonetic}
+                    {entry.part_of_speech && (
+                      <span className="inline-flex px-2 py-0.5 bg-secondary/10 text-secondary text-xs font-medium rounded-full">
+                        {entry.part_of_speech}
                       </span>
                     )}
                   </div>
-                  {entry.part_of_speech && (
-                    <span className="text-base italic text-muted">
-                      {entry.part_of_speech}
-                    </span>
+
+                  {/* Definition */}
+                  <p className="text-base text-foreground mb-1.5">
+                    {entry.definition}
+                  </p>
+
+                  {/* Example */}
+                  {entry.example && (
+                    <p className="text-sm text-muted italic mb-2">
+                      &ldquo;{entry.example}&rdquo;
+                    </p>
                   )}
+
+                  {/* Looked up count */}
+                  <p className="text-sm text-muted">
+                    Looked up {entry.looked_up_count} {entry.looked_up_count === 1 ? "time" : "times"}
+                  </p>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="inline-flex items-center justify-center min-w-[28px] px-2 py-0.5 bg-primary/10 text-primary text-base font-semibold rounded-full">
-                    {entry.looked_up_count}
-                  </span>
-                  <button
-                    onClick={() => handleDelete(entry.id)}
-                    disabled={deletingId === entry.id}
-                    className="p-2 rounded-lg text-muted hover:text-error hover:bg-red-50 transition-colors disabled:opacity-50"
-                    title="Delete word"
+
+                {/* Delete button */}
+                <button
+                  type="button"
+                  onClick={() => handleDelete(entry.id)}
+                  disabled={deletingId === entry.id}
+                  className="p-2 rounded-lg text-muted hover:text-error hover:bg-red-50 transition-colors disabled:opacity-50 shrink-0"
+                  title="Delete word"
+                >
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
                   >
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                      />
-                    </svg>
-                  </button>
-                </div>
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                    />
+                  </svg>
+                </button>
               </div>
-
-              <p className="text-base text-foreground mb-2">{entry.definition}</p>
-
-              {entry.example && (
-                <p className="text-base text-muted italic mb-3">
-                  &ldquo;{entry.example}&rdquo;
-                </p>
-              )}
-
-              <p className="text-base text-muted">
-                {formatDate(entry.created_at)}
-              </p>
             </div>
           ))}
         </div>

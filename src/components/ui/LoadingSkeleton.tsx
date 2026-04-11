@@ -2,43 +2,36 @@
 
 export function MemberCardSkeleton() {
   return (
-    <div className="bg-card rounded-xl border border-border p-6 animate-pulse">
-      {/* Avatar + online dot */}
-      <div className="flex items-start gap-4 mb-4">
-        <div className="relative">
-          <div className="w-16 h-16 rounded-full bg-gray-200" />
-          <div className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-gray-200 border-2 border-white" />
-        </div>
-        <div className="flex-1 space-y-2">
-          <div className="h-5 bg-gray-200 rounded w-32" />
-          <div className="h-4 bg-gray-200 rounded w-24" />
-        </div>
-      </div>
+    <div className="bg-white rounded-xl border border-[#E5E8ED] p-5 animate-pulse flex items-center gap-5 min-h-[100px]">
+      {/* Avatar */}
+      <div className="w-20 h-20 rounded-full bg-gray-200 shrink-0" />
 
-      {/* CEFR badge + star rating */}
-      <div className="flex items-center gap-3 mb-3">
-        <div className="h-6 bg-gray-200 rounded-full w-16" />
-        <div className="flex gap-0.5">
-          {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="w-5 h-5 bg-gray-200 rounded" />
-          ))}
+      {/* Center info */}
+      <div className="flex-1 min-w-0 space-y-2.5">
+        <div className="flex items-center gap-2.5">
+          <div className="h-5 bg-gray-200 rounded w-36" />
+          <div className="h-5 bg-gray-200 rounded-full w-10" />
         </div>
-      </div>
-
-      {/* Total calls */}
-      <div className="h-4 bg-gray-200 rounded w-20 mb-3" />
-
-      {/* Topic tags */}
-      <div className="flex gap-2 mb-4">
-        <div className="h-6 bg-gray-200 rounded-full w-20" />
-        <div className="h-6 bg-gray-200 rounded-full w-16" />
-        <div className="h-6 bg-gray-200 rounded-full w-24" />
+        <div className="flex items-center gap-3">
+          <div className="flex gap-0.5">
+            {Array.from({ length: 5 }, (_, i) => (
+              <div key={i} className="w-4 h-4 bg-gray-200 rounded" />
+            ))}
+          </div>
+          <div className="h-4 bg-gray-200 rounded w-20" />
+          <div className="h-4 bg-gray-200 rounded w-16" />
+        </div>
+        <div className="flex gap-1.5">
+          <div className="h-6 bg-gray-200 rounded-full w-16" />
+          <div className="h-6 bg-gray-200 rounded-full w-14" />
+          <div className="h-6 bg-gray-200 rounded-full w-20" />
+        </div>
       </div>
 
       {/* Buttons */}
-      <div className="flex gap-3">
-        <div className="h-10 bg-gray-200 rounded-lg flex-1" />
-        <div className="h-10 bg-gray-200 rounded-lg flex-1" />
+      <div className="flex flex-col gap-2 shrink-0">
+        <div className="h-9 bg-gray-200 rounded-lg w-20" />
+        <div className="h-9 bg-gray-200 rounded-lg w-20" />
       </div>
     </div>
   );

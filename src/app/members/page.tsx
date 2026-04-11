@@ -10,24 +10,6 @@ import { usePresence } from "@/hooks/usePresence";
 const CEFR_LEVELS: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const PAGE_SIZE = 20;
 
-const CEFR_TAB_COLORS: Record<CefrLevel, string> = {
-  A1: "bg-cefr-a1 text-white",
-  A2: "bg-cefr-a2 text-white",
-  B1: "bg-cefr-b1 text-white",
-  B2: "bg-cefr-b2 text-white",
-  C1: "bg-cefr-c1 text-white",
-  C2: "bg-cefr-c2 text-white",
-};
-
-const CEFR_TAB_INACTIVE: Record<CefrLevel, string> = {
-  A1: "text-cefr-a1 border-cefr-a1 hover:bg-cefr-a1/10",
-  A2: "text-cefr-a2 border-cefr-a2 hover:bg-cefr-a2/10",
-  B1: "text-cefr-b1 border-cefr-b1 hover:bg-cefr-b1/10",
-  B2: "text-cefr-b2 border-cefr-b2 hover:bg-cefr-b2/10",
-  C1: "text-cefr-c1 border-cefr-c1 hover:bg-cefr-c1/10",
-  C2: "text-cefr-c2 border-cefr-c2 hover:bg-cefr-c2/10",
-};
-
 export default function MembersPage() {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -123,8 +105,57 @@ export default function MembersPage() {
 
   // Fetch on filter change
   useEffect(() => {
-    fetchProfiles(0, false);
-  }, [fetchProfiles]);
+    let cancelled = false;
+
+    const doFetch = async () => {
+      setLoading(true);
+
+      const supabase = createClient();
+      let query = supabase
+        .from("profiles")
+        .select("*")
+        .order("is_online", { ascending: false })
+        .order("rating_avg", { ascending: false })
+        .range(0, PAGE_SIZE - 1);
+
+      if (selectedLevel) {
+        query = query.eq("cefr_level", selectedLevel);
+      }
+
+      if (onlineOnly) {
+        query = query.eq("is_online", true);
+      }
+
+      if (searchQuery.trim()) {
+        query = query.ilike("display_name", `%${searchQuery.trim()}%`);
+      }
+
+      if (currentUserId) {
+        query = query.neq("user_id", currentUserId);
+      }
+
+      const { data, error } = await query;
+
+      if (cancelled) return;
+
+      if (error) {
+        console.error("Failed to fetch profiles:", error);
+        setLoading(false);
+        return;
+      }
+
+      const fetched = data ?? [];
+      setHasMore(fetched.length === PAGE_SIZE);
+      setProfiles(fetched);
+      setLoading(false);
+    };
+
+    doFetch();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedLevel, onlineOnly, searchQuery, currentUserId]);
 
   // Infinite scroll observer
   useEffect(() => {
@@ -157,51 +188,68 @@ export default function MembersPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="min-h-screen bg-[#F5F6F9]">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
         {/* Page header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Members</h1>
-          <p className="text-base text-muted">
-            Find conversation partners at your level
+        <div className="mb-6 text-center">
+          <h1 className="text-3xl font-bold text-[#313140] mb-1">
+            Find Practice Partners
+          </h1>
+          <p className="text-base text-[#515164]">
+            Connect with English learners at your level
           </p>
         </div>
 
         {/* Search bar */}
-        <div className="mb-6">
-          <input
-            type="text"
-            placeholder="Search by name..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full max-w-md px-4 py-3 rounded-xl border border-border bg-card text-foreground text-base placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
-          />
+        <div className="mb-5">
+          <div className="relative">
+            <svg
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#515164]"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+            <input
+              type="text"
+              placeholder="Search by name..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-11 pr-4 py-3 rounded-xl border border-[#E5E8ED] bg-white text-[#313140] text-base placeholder:text-[#515164]/60 focus:outline-none focus:ring-2 focus:ring-[#FF4438]/20 focus:border-[#FF4438] transition-colors"
+            />
+          </div>
         </div>
 
-        {/* Filters row */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-8">
-          {/* CEFR filter tabs */}
-          <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-hide">
+        {/* Filter bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
+          {/* CEFR filter chips */}
+          <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-hide">
             <button
               type="button"
               onClick={() => setSelectedLevel(null)}
-              className={`shrink-0 px-4 py-2 rounded-full text-base font-medium border transition-colors ${
+              className={`shrink-0 h-9 px-4 rounded-[27px] text-sm font-medium border transition-colors ${
                 selectedLevel === null
-                  ? "bg-foreground text-background border-foreground"
-                  : "text-muted border-border hover:bg-card-hover"
+                  ? "bg-[#FF4438] text-white border-[#FF4438]"
+                  : "text-[#515164] border-[#E5E8ED] bg-white hover:border-[#FF4438]/40"
               }`}
             >
-              All
+              All Levels
             </button>
             {CEFR_LEVELS.map((level) => (
               <button
                 key={level}
                 type="button"
                 onClick={() => setSelectedLevel(level)}
-                className={`shrink-0 px-4 py-2 rounded-full text-base font-medium border transition-colors ${
+                className={`shrink-0 h-9 px-4 rounded-[27px] text-sm font-medium border transition-colors ${
                   selectedLevel === level
-                    ? CEFR_TAB_COLORS[level]
-                    : CEFR_TAB_INACTIVE[level]
+                    ? "bg-[#FF4438] text-white border-[#FF4438]"
+                    : "text-[#515164] border-[#E5E8ED] bg-white hover:border-[#FF4438]/40"
                 }`}
               >
                 {level}
@@ -210,44 +258,46 @@ export default function MembersPage() {
           </div>
 
           {/* Online toggle */}
-          <div className="flex items-center gap-3 sm:ml-auto">
-            <span className="text-base text-muted">Online now</span>
+          <div className="flex items-center gap-2.5 sm:ml-auto">
+            <span className="text-sm font-medium text-[#515164]">Online Now</span>
             <button
               type="button"
               role="switch"
-              aria-checked={onlineOnly ? "true" : "false"}
+              aria-checked={onlineOnly}
               aria-label="Filter online members only"
               title="Toggle online filter"
               onClick={() => setOnlineOnly((prev) => !prev)}
-              className={`relative inline-flex h-7 w-12 shrink-0 rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary/30 ${
-                onlineOnly ? "bg-primary" : "bg-gray-300"
+              className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#FF4438]/20 ${
+                onlineOnly ? "bg-[#22C55E]" : "bg-[#E5E8ED]"
               }`}
             >
               <span
-                className={`inline-block h-5 w-5 rounded-full bg-white shadow transform transition-transform duration-200 mt-1 ${
-                  onlineOnly ? "translate-x-6 ml-0.5" : "translate-x-1"
+                className={`inline-block h-5 w-5 rounded-full bg-white shadow-sm transform transition-transform duration-200 mt-0.5 ${
+                  onlineOnly ? "translate-x-[22px]" : "translate-x-0.5"
                 }`}
               />
             </button>
           </div>
         </div>
 
-        {/* Members grid */}
+        {/* Members list — single column */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="space-y-3">
             {Array.from({ length: 6 }, (_, i) => (
               <MemberCardSkeleton key={i} />
             ))}
           </div>
         ) : profiles.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="text-5xl mb-4">
-              {onlineOnly ? "\uD83D\uDD34" : "\uD83D\uDC65"}
+            <div className="w-24 h-24 rounded-full bg-white border border-[#E5E8ED] flex items-center justify-center mb-5">
+              <svg className="w-10 h-10 text-[#515164]/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
             </div>
-            <h2 className="text-xl font-semibold text-foreground mb-2">
+            <h2 className="text-xl font-semibold text-[#313140] mb-2">
               No members found{selectedLevel ? ` at ${selectedLevel} level` : ""}
             </h2>
-            <p className="text-base text-muted max-w-md">
+            <p className="text-base text-[#515164] max-w-md">
               {onlineOnly
                 ? "No one is online right now. Try turning off the online filter."
                 : "Try adjusting your filters or check back later."}
@@ -255,7 +305,7 @@ export default function MembersPage() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="space-y-3">
               {profiles.map((profile) => (
                 <MemberCard
                   key={profile.id}
@@ -267,7 +317,7 @@ export default function MembersPage() {
 
             {/* Loading more skeleton */}
             {loadingMore && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+              <div className="space-y-3 mt-3">
                 {Array.from({ length: 3 }, (_, i) => (
                   <MemberCardSkeleton key={`loading-more-${i}`} />
                 ))}

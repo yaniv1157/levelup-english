@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
 import { StarRating } from "@/components/ui/StarRating";
 
@@ -19,7 +18,6 @@ export function RatingModal({
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const router = useRouter();
 
   const handleSubmit = async () => {
     if (rating === 0) return;
@@ -31,11 +29,10 @@ export function RatingModal({
     } = await supabase.auth.getUser();
 
     if (!user) {
-      router.push("/login");
+      onClose();
       return;
     }
 
-    // Save review
     const { error: reviewError } = await supabase.from("reviews").insert({
       conversation_id: conversationId,
       reviewer_id: user.id,
@@ -48,7 +45,6 @@ export function RatingModal({
       console.error("Failed to submit review:", reviewError);
     }
 
-    // Update conversation status
     await supabase
       .from("conversations")
       .update({
@@ -57,7 +53,6 @@ export function RatingModal({
       } as never)
       .eq("id", conversationId);
 
-    // Update reviewee average rating
     const { data: reviews } = await supabase
       .from("reviews")
       .select("rating")
@@ -76,7 +71,7 @@ export function RatingModal({
     }
 
     setSubmitting(false);
-    router.push("/members");
+    onClose();
   };
 
   const handleSkip = async () => {
@@ -89,15 +84,18 @@ export function RatingModal({
       } as never)
       .eq("id", conversationId);
 
-    router.push("/members");
+    onClose();
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-white rounded-xl border border-border p-8 w-full max-w-md shadow-xl">
-        <h2 className="text-xl font-bold text-foreground text-center mb-6">
+      <div className="bg-card rounded-xl border border-border p-8 w-full max-w-md shadow-[0_6px_16px_rgba(0,0,0,0.08)]">
+        <h2 className="text-xl font-bold text-foreground text-center mb-2">
           How was your conversation?
         </h2>
+        <p className="text-base text-muted text-center mb-6">
+          Rate your partner to help the community
+        </p>
 
         {/* Star rating */}
         <div className="flex justify-center mb-6">
@@ -123,7 +121,7 @@ export function RatingModal({
           <button
             type="button"
             onClick={handleSkip}
-            className="flex-1 py-3 px-4 rounded-lg border border-border text-base font-medium text-muted hover:bg-gray-50 transition-colors"
+            className="flex-1 py-3 px-4 rounded-xl border border-border text-base font-medium text-muted hover:bg-background-subtle transition-colors"
           >
             Skip
           </button>
@@ -131,7 +129,7 @@ export function RatingModal({
             type="button"
             onClick={handleSubmit}
             disabled={rating === 0 || submitting}
-            className="flex-1 py-3 px-4 rounded-lg bg-primary text-white text-base font-medium hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 py-3 px-4 rounded-xl bg-primary text-white text-base font-medium hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {submitting ? "Submitting..." : "Submit"}
           </button>

@@ -12,7 +12,6 @@ import type {
   Conversation,
   Article,
   ArticleTopic,
-  CefrLevel,
   Profile,
 } from "@/types/database";
 
@@ -48,7 +47,6 @@ export default function CallPage() {
 
   const [phase, setPhase] = useState<CallPhase>("loading");
   const [conversation, setConversation] = useState<Conversation | null>(null);
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [currentProfile, setCurrentProfile] = useState<Profile | null>(null);
   const [selectedTopic, setSelectedTopic] = useState<ArticleTopic | null>(null);
   const [article, setArticle] = useState<Article | null>(null);
@@ -58,6 +56,7 @@ export default function CallPage() {
   const [showRating, setShowRating] = useState(false);
   const [partnerId, setPartnerId] = useState<string | null>(null);
   const [lookupInput, setLookupInput] = useState("");
+  const [mobileTab, setMobileTab] = useState<"video" | "content">("video");
   const lookupInputRef = useRef<HTMLInputElement | null>(null);
 
   const {
@@ -90,9 +89,6 @@ export default function CallPage() {
         return;
       }
 
-      setCurrentUserId(user.id);
-
-      // Fetch user profile
       const { data: profileData } = await supabase
         .from("profiles")
         .select("*")
@@ -103,7 +99,6 @@ export default function CallPage() {
         setCurrentProfile(profileData);
       }
 
-      // Fetch conversation
       const { data: convData, error } = await supabase
         .from("conversations")
         .select("*")
@@ -119,19 +114,16 @@ export default function CallPage() {
       const conv = convData as unknown as Conversation;
       setConversation(conv);
 
-      // Determine partner
       const partner =
         conv.caller_id === user.id ? conv.callee_id : conv.caller_id;
       setPartnerId(partner);
 
-      // Check conversation status
       if (conv.status === "completed" || conv.status === "cancelled") {
         setErrorMessage("This conversation has already ended");
         setPhase("error");
         return;
       }
 
-      // If conversation is active and has a jitsi room, go directly to call
       if (conv.status === "active" && conv.jitsi_room) {
         setJitsiRoom(conv.jitsi_room);
         if (conv.article_id) {
@@ -146,7 +138,6 @@ export default function CallPage() {
         return;
       }
 
-      // If pending, update to active
       if (conv.status === "pending") {
         await supabase
           .from("conversations")
@@ -163,14 +154,12 @@ export default function CallPage() {
     loadConversation();
   }, [conversationId, router]);
 
-  // Fetch article by topic
   const fetchArticle = useCallback(
     async (topic: ArticleTopic) => {
       setLoadingArticle(true);
       const supabase = createClient();
       const cefrLevel = currentProfile?.cefr_level ?? "B1";
 
-      // Fetch random article matching level + topic
       const { data: articles, error } = await supabase
         .from("articles")
         .select("*")
@@ -178,7 +167,6 @@ export default function CallPage() {
         .eq("topic", topic);
 
       if (error || !articles || articles.length === 0) {
-        // Fallback: try any article with matching topic
         const { data: fallbackArticles } = await supabase
           .from("articles")
           .select("*")
@@ -199,7 +187,6 @@ export default function CallPage() {
       const selectedArticle = articles[randomIndex] as unknown as Article;
       setArticle(selectedArticle);
 
-      // Update conversation with article
       await supabase
         .from("conversations")
         .update({ article_id: selectedArticle.id } as never)
@@ -210,7 +197,6 @@ export default function CallPage() {
     [conversationId, currentProfile]
   );
 
-  // Handle topic selection and start call
   const handleTopicSelect = async (topic: ArticleTopic) => {
     setSelectedTopic(topic);
     await fetchArticle(topic);
@@ -220,7 +206,6 @@ export default function CallPage() {
     const room =
       conversation?.jitsi_room ?? generateRoomName(cefrLevel);
 
-    // Save room name to conversation
     await supabase
       .from("conversations")
       .update({ jitsi_room: room } as never)
@@ -230,14 +215,12 @@ export default function CallPage() {
     setPhase("call");
   };
 
-  // Handle new article fetch
   const handleNewArticle = async () => {
     if (selectedTopic) {
       await fetchArticle(selectedTopic);
     }
   };
 
-  // Handle call end
   const handleCallEnd = useCallback(() => {
     setShowRating(true);
     setPhase("rating");
@@ -260,13 +243,17 @@ export default function CallPage() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center p-8 max-w-md">
-          <div className="text-5xl mb-4">&#128533;</div>
+          <div className="w-16 h-16 rounded-full bg-background-subtle flex items-center justify-center mx-auto mb-4">
+            <svg className="w-8 h-8 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" />
+            </svg>
+          </div>
           <h2 className="text-xl font-bold text-foreground mb-2">Oops!</h2>
           <p className="text-base text-muted mb-6">{errorMessage}</p>
           <button
             type="button"
             onClick={() => router.push("/members")}
-            className="px-6 py-3 bg-primary text-white text-base font-medium rounded-lg hover:bg-primary-hover transition-colors"
+            className="px-6 py-3 bg-primary text-white text-base font-medium rounded-xl hover:bg-primary-hover transition-colors"
           >
             Back to Members
           </button>
@@ -290,23 +277,21 @@ export default function CallPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="flex flex-wrap justify-center gap-3">
             {TOPICS.map((topic) => (
               <button
                 key={topic.value}
                 type="button"
                 onClick={() => handleTopicSelect(topic.value)}
                 disabled={loadingArticle}
-                className={`flex flex-col items-center gap-3 p-6 rounded-xl border-2 transition-all ${
+                className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full border text-base font-medium transition-all ${
                   selectedTopic === topic.value
-                    ? "border-primary bg-primary/5"
-                    : "border-border bg-card hover:border-primary/50 hover:shadow-md"
+                    ? "border-primary bg-primary/5 text-primary"
+                    : "border-border bg-card text-foreground hover:border-primary/50 hover:shadow-sm"
                 } disabled:opacity-50 disabled:cursor-not-allowed`}
               >
-                <span className="text-3xl">{topic.icon}</span>
-                <span className="text-base font-medium text-foreground">
-                  {topic.label}
-                </span>
+                <span>{topic.icon}</span>
+                <span>{topic.label}</span>
               </button>
             ))}
           </div>
@@ -337,14 +322,195 @@ export default function CallPage() {
     );
   }
 
-  // Call phase
+  // Call phase — content panel
+  const contentPanel = (
+    <div className="bg-card rounded-xl border border-border p-6 flex-1 overflow-y-auto shadow-sm">
+      {article ? (
+        <div className="space-y-6">
+          {/* Article header */}
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <span className="inline-block px-3 py-1 rounded-full bg-secondary/10 text-secondary text-sm font-medium capitalize">
+                {article.topic}
+              </span>
+              <span className="text-sm text-muted">
+                {article.word_count} words
+              </span>
+            </div>
+            <h2 className="text-xl font-bold text-foreground leading-snug">
+              {article.title}
+            </h2>
+          </div>
+
+          {/* Article body */}
+          <div>
+            <p className="text-base text-foreground leading-relaxed whitespace-pre-line">
+              {article.body}
+            </p>
+          </div>
+
+          {/* Vocabulary */}
+          {article.vocabulary && article.vocabulary.length > 0 && (
+            <div>
+              <h3 className="text-lg font-semibold text-foreground mb-3">
+                Vocabulary
+              </h3>
+              <div className="space-y-2">
+                {article.vocabulary.map((item, index) => (
+                  <div
+                    key={index}
+                    className="flex gap-2 p-3 rounded-xl bg-background-subtle border border-border"
+                  >
+                    <span className="font-semibold text-primary text-base">
+                      {item.word}
+                    </span>
+                    <span className="text-base text-muted">
+                      &mdash; {item.definition}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Discussion questions */}
+          {article.discussion_questions &&
+            article.discussion_questions.length > 0 && (
+              <div>
+                <h3 className="text-lg font-semibold text-foreground mb-3">
+                  Discussion Questions
+                </h3>
+                <ol className="space-y-2">
+                  {article.discussion_questions.map(
+                    (question, index) => (
+                      <li
+                        key={index}
+                        className="text-base text-foreground pl-1"
+                      >
+                        <span className="font-medium text-secondary mr-2">
+                          {index + 1}.
+                        </span>
+                        {question}
+                      </li>
+                    )
+                  )}
+                </ol>
+              </div>
+            )}
+
+          {/* New Article button */}
+          <button
+            type="button"
+            onClick={handleNewArticle}
+            disabled={loadingArticle}
+            className="w-full py-3 px-4 rounded-xl border border-border text-base font-medium text-muted hover:bg-background-subtle transition-colors disabled:opacity-50"
+          >
+            {loadingArticle ? "Loading..." : "New Article"}
+          </button>
+        </div>
+      ) : (
+        <div className="flex items-center justify-center h-full text-center">
+          <div>
+            <div className="w-16 h-16 rounded-full bg-background-subtle flex items-center justify-center mx-auto mb-3">
+              <svg className="w-8 h-8 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+            </div>
+            <p className="text-base text-muted">
+              No article loaded yet.
+              <br />
+              Start your free conversation!
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  // Translator + word lookup panel
+  const translatorPanel = (
+    <>
+      <div className="mt-3 shrink-0">
+        <TranslatorPanel />
+      </div>
+
+      <div className="mt-3 relative">
+        <WordDefinitionCard
+          result={wordResult}
+          loading={wordLoading}
+          error={wordError}
+          onDismiss={dismissWord}
+        />
+        <form onSubmit={handleLookupSubmit} className="flex gap-2">
+          <div className="relative flex-1">
+            <svg
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+            <input
+              ref={lookupInputRef}
+              type="text"
+              value={lookupInput}
+              onChange={(e) => setLookupInput(e.target.value)}
+              placeholder="Look up a word..."
+              className="w-full pl-9 pr-4 py-2.5 border border-border rounded-lg text-base text-foreground placeholder:text-muted bg-card focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={!lookupInput.trim() || wordLoading}
+            className="shrink-0 px-4 py-2.5 bg-primary text-white text-base font-medium rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Define
+          </button>
+        </form>
+      </div>
+    </>
+  );
+
+  // Call phase — main layout
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto px-4 py-4">
-        {/* Desktop: side by side. Mobile: stacked */}
-        <div className="flex flex-col lg:flex-row gap-4 h-[calc(100vh-8rem)]">
-          {/* Video panel — 60% on desktop */}
-          <div className="lg:w-[60%] h-[50vh] lg:h-full">
+        {/* Mobile tab switcher */}
+        <div className="lg:hidden flex mb-3 bg-background-subtle rounded-xl p-1">
+          <button
+            type="button"
+            onClick={() => setMobileTab("video")}
+            className={`flex-1 py-2.5 text-base font-medium rounded-lg transition-colors ${
+              mobileTab === "video"
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted"
+            }`}
+          >
+            Video
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab("content")}
+            className={`flex-1 py-2.5 text-base font-medium rounded-lg transition-colors ${
+              mobileTab === "content"
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted"
+            }`}
+          >
+            Content
+          </button>
+        </div>
+
+        {/* Desktop: side by side */}
+        <div className="hidden lg:flex gap-4 h-[calc(100vh-8rem)]">
+          {/* Video panel — 60% */}
+          <div className="w-[60%] h-full">
             {jitsiRoom && currentProfile?.display_name ? (
               <JitsiCall
                 roomName={jitsiRoom}
@@ -358,143 +524,35 @@ export default function CallPage() {
             )}
           </div>
 
-          {/* Content panel — 40% on desktop */}
-          <div className="lg:w-[40%] h-[50vh] lg:h-full flex flex-col">
-            <div className="bg-card rounded-xl border border-border p-6 flex-1 overflow-y-auto">
-              {article ? (
-                <div className="space-y-6">
-                  {/* Article header */}
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="inline-block px-3 py-1 rounded-full bg-secondary/10 text-secondary text-sm font-medium capitalize">
-                        {article.topic}
-                      </span>
-                      <span className="text-sm text-muted">
-                        {article.word_count} words
-                      </span>
-                    </div>
-                    <h2 className="text-xl font-bold text-foreground">
-                      {article.title}
-                    </h2>
-                  </div>
+          {/* Content panel — 40% */}
+          <div className="w-[40%] h-full flex flex-col">
+            {contentPanel}
+            {translatorPanel}
+          </div>
+        </div>
 
-                  {/* Article body */}
-                  <div className="prose prose-base max-w-none">
-                    <p className="text-base text-foreground leading-relaxed whitespace-pre-line">
-                      {article.body}
-                    </p>
-                  </div>
-
-                  {/* Vocabulary */}
-                  {article.vocabulary && article.vocabulary.length > 0 && (
-                    <div>
-                      <h3 className="text-lg font-semibold text-foreground mb-3">
-                        Vocabulary
-                      </h3>
-                      <div className="space-y-2">
-                        {article.vocabulary.map((item, index) => (
-                          <div
-                            key={index}
-                            className="flex gap-2 p-3 rounded-lg bg-background"
-                          >
-                            <span className="font-semibold text-primary text-base">
-                              {item.word}
-                            </span>
-                            <span className="text-base text-muted">
-                              &mdash; {item.definition}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Discussion questions */}
-                  {article.discussion_questions &&
-                    article.discussion_questions.length > 0 && (
-                      <div>
-                        <h3 className="text-lg font-semibold text-foreground mb-3">
-                          Discussion Questions
-                        </h3>
-                        <ol className="space-y-2">
-                          {article.discussion_questions.map(
-                            (question, index) => (
-                              <li
-                                key={index}
-                                className="text-base text-foreground pl-1"
-                              >
-                                <span className="font-medium text-secondary mr-2">
-                                  {index + 1}.
-                                </span>
-                                {question}
-                              </li>
-                            )
-                          )}
-                        </ol>
-                      </div>
-                    )}
-
-                  {/* New Article button */}
-                  <button
-                    type="button"
-                    onClick={handleNewArticle}
-                    disabled={loadingArticle}
-                    className="w-full py-3 px-4 rounded-lg border border-border text-base font-medium text-muted hover:bg-gray-50 transition-colors disabled:opacity-50"
-                  >
-                    {loadingArticle ? "Loading..." : "New Article"}
-                  </button>
-                </div>
+        {/* Mobile: tabbed */}
+        <div className="lg:hidden">
+          {mobileTab === "video" ? (
+            <div className="h-[60vh]">
+              {jitsiRoom && currentProfile?.display_name ? (
+                <JitsiCall
+                  roomName={jitsiRoom}
+                  userName={currentProfile.display_name}
+                  onCallEnd={handleCallEnd}
+                />
               ) : (
-                <div className="flex items-center justify-center h-full text-center">
-                  <div>
-                    <div className="text-4xl mb-3">&#128214;</div>
-                    <p className="text-base text-muted">
-                      No article loaded yet.
-                      <br />
-                      Start your free conversation!
-                    </p>
-                  </div>
+                <div className="flex items-center justify-center h-full bg-gray-900 rounded-xl">
+                  <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
                 </div>
               )}
             </div>
-
-            {/* Translator panel */}
-            <div className="mt-3 shrink-0">
-              <TranslatorPanel />
+          ) : (
+            <div className="flex flex-col min-h-[60vh]">
+              {contentPanel}
+              {translatorPanel}
             </div>
-
-            {/* Word Lookup bar */}
-            <div className="mt-3 relative">
-              <WordDefinitionCard
-                result={wordResult}
-                loading={wordLoading}
-                error={wordError}
-                onDismiss={dismissWord}
-              />
-              <form onSubmit={handleLookupSubmit} className="flex gap-2">
-                <div className="relative flex-1">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lg" role="img" aria-label="book">
-                    {"\uD83D\uDCD6"}
-                  </span>
-                  <input
-                    ref={lookupInputRef}
-                    type="text"
-                    value={lookupInput}
-                    onChange={(e) => setLookupInput(e.target.value)}
-                    placeholder="Look up a word..."
-                    className="w-full pl-10 pr-4 py-2.5 border border-border rounded-lg text-base text-foreground placeholder:text-muted bg-white focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={!lookupInput.trim() || wordLoading}
-                  className="shrink-0 px-4 py-2.5 bg-primary text-white text-base font-medium rounded-lg hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Define
-                </button>
-              </form>
-            </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

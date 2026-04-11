@@ -29,7 +29,7 @@ export const updateSession = async (request: NextRequest) => {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const protectedPaths = ["/members", "/chat", "/call", "/settings", "/profile"];
+  const protectedPaths = ["/members", "/chat", "/call", "/settings", "/profile", "/vocabulary", "/placement-test"];
   const isProtected = protectedPaths.some((path) =>
     request.nextUrl.pathname.startsWith(path)
   );

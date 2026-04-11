@@ -93,7 +93,6 @@ const COMMON_TIMEZONES = [
 export default function SettingsPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
-  const [profile, setProfile] = useState<Profile | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [savedToast, setSavedToast] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -137,7 +136,6 @@ export default function SettingsPage() {
 
       if (profileData) {
         const p = profileData as Profile;
-        setProfile(p);
         setDisplayName(p.display_name ?? "");
         setAvatarUrl(p.avatar_url ?? "");
         setBio(p.bio ?? "");
@@ -285,38 +283,80 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#F5F6F9] flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-[#FF4438] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-2xl mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold text-foreground mb-2">Settings</h1>
-        <p className="text-base text-muted mb-8">
-          Manage your profile and preferences
-        </p>
+    <div className="min-h-screen bg-[#F5F6F9]">
+      <div className="max-w-[600px] mx-auto px-4 py-10">
+        {/* Page header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-[#313140] mb-1">Settings</h1>
+          <p className="text-base text-[#515164]">
+            Manage your profile and preferences
+          </p>
+        </div>
 
-        {/* Saved toast */}
+        {/* Saved indicator */}
         {savedToast && (
-          <div className="fixed top-20 right-4 z-50 bg-success text-white px-4 py-2 rounded-lg text-base font-medium shadow-lg animate-fade-in">
-            Saved &#10003;
+          <div className="fixed top-20 right-4 z-50 flex items-center gap-2 bg-[#22C55E] text-white px-4 py-2.5 rounded-lg text-sm font-medium shadow-lg animate-fade-in">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+            </svg>
+            Saved
           </div>
         )}
 
         {/* Profile section */}
-        <div className="bg-card rounded-xl border border-border p-6 mb-6">
-          <h2 className="text-lg font-semibold text-foreground mb-5">
+        <div className="bg-white rounded-xl border border-[#E5E8ED] p-6 mb-5">
+          <h2 className="text-lg font-semibold text-[#313140] mb-6">
             Profile
           </h2>
+
+          {/* Avatar preview + URL */}
+          <div className="flex items-center gap-5 mb-6">
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt="Preview"
+                className="w-20 h-20 rounded-full object-cover border-2 border-[#E5E8ED] shrink-0"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).style.display = "none";
+                }}
+              />
+            ) : (
+              <div className="w-20 h-20 rounded-full bg-[#F5F6F9] border-2 border-[#E5E8ED] flex items-center justify-center text-[#515164]/40 shrink-0">
+                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </div>
+            )}
+            <div className="flex-1 min-w-0">
+              <label
+                htmlFor="avatarUrl"
+                className="block text-sm font-medium text-[#313140] mb-1.5"
+              >
+                Avatar URL
+              </label>
+              <input
+                id="avatarUrl"
+                type="url"
+                value={avatarUrl}
+                onChange={(e) => setAvatarUrl(e.target.value)}
+                placeholder="https://example.com/avatar.jpg"
+                className="w-full h-12 border border-[#E5E8ED] rounded-lg px-4 text-base text-[#313140] placeholder:text-[#515164]/50 focus:outline-none focus:ring-2 focus:ring-[#FF4438]/20 focus:border-[#FF4438] transition-colors"
+              />
+            </div>
+          </div>
 
           {/* Display name */}
           <div className="mb-5">
             <label
               htmlFor="displayName"
-              className="block text-base font-medium text-foreground mb-1.5"
+              className="block text-sm font-medium text-[#313140] mb-1.5"
             >
               Display Name
             </label>
@@ -326,45 +366,15 @@ export default function SettingsPage() {
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Your name"
-              className="w-full border border-border rounded-lg px-4 py-3 text-base text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
+              className="w-full h-12 border border-[#E5E8ED] rounded-lg px-4 text-base text-[#313140] placeholder:text-[#515164]/50 focus:outline-none focus:ring-2 focus:ring-[#FF4438]/20 focus:border-[#FF4438] transition-colors"
             />
-          </div>
-
-          {/* Avatar URL */}
-          <div className="mb-5">
-            <label
-              htmlFor="avatarUrl"
-              className="block text-base font-medium text-foreground mb-1.5"
-            >
-              Avatar URL
-            </label>
-            <div className="flex items-center gap-4">
-              <input
-                id="avatarUrl"
-                type="url"
-                value={avatarUrl}
-                onChange={(e) => setAvatarUrl(e.target.value)}
-                placeholder="https://example.com/avatar.jpg"
-                className="flex-1 border border-border rounded-lg px-4 py-3 text-base text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
-              />
-              {avatarUrl && (
-                <img
-                  src={avatarUrl}
-                  alt="Preview"
-                  className="w-12 h-12 rounded-full object-cover border border-border shrink-0"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).style.display = "none";
-                  }}
-                />
-              )}
-            </div>
           </div>
 
           {/* Bio */}
           <div className="mb-5">
             <label
               htmlFor="bio"
-              className="block text-base font-medium text-foreground mb-1.5"
+              className="block text-sm font-medium text-[#313140] mb-1.5"
             >
               Bio
             </label>
@@ -376,18 +386,21 @@ export default function SettingsPage() {
               }}
               placeholder="Tell others about yourself..."
               rows={3}
-              className="w-full border border-border rounded-lg px-4 py-3 text-base text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors resize-none"
+              className="w-full border border-[#E5E8ED] rounded-lg px-4 py-3 text-base text-[#313140] placeholder:text-[#515164]/50 focus:outline-none focus:ring-2 focus:ring-[#FF4438]/20 focus:border-[#FF4438] transition-colors resize-none"
             />
-            <p className="text-sm text-muted mt-1 text-right">
+            <p className="text-xs text-[#515164] mt-1 text-right">
               {bio.length}/150
             </p>
           </div>
+
+          {/* Divider */}
+          <div className="border-t border-[#F5F6F9] my-6" />
 
           {/* Native language */}
           <div className="mb-5">
             <label
               htmlFor="nativeLanguage"
-              className="block text-base font-medium text-foreground mb-1.5"
+              className="block text-sm font-medium text-[#313140] mb-1.5"
             >
               Native Language
             </label>
@@ -395,7 +408,7 @@ export default function SettingsPage() {
               id="nativeLanguage"
               value={nativeLanguage}
               onChange={(e) => setNativeLanguage(e.target.value)}
-              className="w-full border border-border rounded-lg px-4 py-3 text-base text-foreground bg-white focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
+              className="w-full h-12 border border-[#E5E8ED] rounded-lg px-4 text-base text-[#313140] bg-white focus:outline-none focus:ring-2 focus:ring-[#FF4438]/20 focus:border-[#FF4438] transition-colors appearance-none"
             >
               <option value="">Select language</option>
               {LANGUAGES.map((lang) => (
@@ -410,7 +423,7 @@ export default function SettingsPage() {
           <div>
             <label
               htmlFor="timezone"
-              className="block text-base font-medium text-foreground mb-1.5"
+              className="block text-sm font-medium text-[#313140] mb-1.5"
             >
               Timezone
             </label>
@@ -418,7 +431,7 @@ export default function SettingsPage() {
               id="timezone"
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
-              className="w-full border border-border rounded-lg px-4 py-3 text-base text-foreground bg-white focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
+              className="w-full h-12 border border-[#E5E8ED] rounded-lg px-4 text-base text-[#313140] bg-white focus:outline-none focus:ring-2 focus:ring-[#FF4438]/20 focus:border-[#FF4438] transition-colors appearance-none"
             >
               <option value="">Select timezone</option>
               {COMMON_TIMEZONES.map((tz) => (
@@ -431,27 +444,27 @@ export default function SettingsPage() {
         </div>
 
         {/* Availability section */}
-        <div className="bg-card rounded-xl border border-border p-6 mb-6">
-          <h2 className="text-lg font-semibold text-foreground mb-5">
+        <div className="bg-white rounded-xl border border-[#E5E8ED] p-6 mb-5">
+          <h2 className="text-lg font-semibold text-[#313140] mb-6">
             Availability
           </h2>
 
           {/* Available hours grid */}
           <div className="mb-6">
-            <label className="block text-base font-medium text-foreground mb-3">
+            <label className="block text-sm font-medium text-[#313140] mb-3">
               Available Hours
             </label>
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
                   <tr>
-                    <th className="text-left text-sm font-medium text-muted pb-2 pr-3">
-                      Day
+                    <th className="text-left text-xs font-medium text-[#515164] pb-2 pr-3">
+                      <span className="sr-only">Day</span>
                     </th>
                     {TIME_SLOTS.map((slot) => (
                       <th
                         key={slot}
-                        className="text-center text-sm font-medium text-muted pb-2 px-2"
+                        className="text-center text-xs font-medium text-[#515164] pb-2 px-2"
                       >
                         {TIME_LABELS[slot]}
                       </th>
@@ -460,8 +473,8 @@ export default function SettingsPage() {
                 </thead>
                 <tbody>
                   {DAYS.map((day) => (
-                    <tr key={day}>
-                      <td className="text-base text-foreground py-2 pr-3 font-medium">
+                    <tr key={day} className="border-t border-[#F5F6F9]">
+                      <td className="text-sm text-[#313140] py-2.5 pr-3 font-medium">
                         {DAY_LABELS[day]}
                       </td>
                       {TIME_SLOTS.map((slot) => {
@@ -469,14 +482,14 @@ export default function SettingsPage() {
                           availableHours[day] ?? []
                         ).includes(slot);
                         return (
-                          <td key={slot} className="text-center py-2 px-2">
+                          <td key={slot} className="text-center py-2.5 px-2">
                             <button
                               type="button"
                               onClick={() => toggleHourSlot(day, slot)}
                               className={`w-8 h-8 rounded-lg border-2 transition-all ${
                                 isChecked
-                                  ? "bg-primary border-primary text-white"
-                                  : "border-border hover:border-primary/50 bg-white"
+                                  ? "bg-[#FF4438] border-[#FF4438] text-white"
+                                  : "border-[#E5E8ED] hover:border-[#FF4438]/40 bg-white"
                               }`}
                               aria-label={`${DAY_LABELS[day]} ${TIME_LABELS[slot]}`}
                             >
@@ -506,11 +519,14 @@ export default function SettingsPage() {
             </div>
           </div>
 
+          {/* Divider */}
+          <div className="border-t border-[#F5F6F9] my-6" />
+
           {/* Weekly calls target */}
           <div>
             <label
               htmlFor="weeklyTarget"
-              className="block text-base font-medium text-foreground mb-1.5"
+              className="block text-sm font-medium text-[#313140] mb-1.5"
             >
               Weekly Calls Target
             </label>
@@ -524,13 +540,13 @@ export default function SettingsPage() {
                 onChange={(e) =>
                   setWeeklyCallsTarget(parseInt(e.target.value, 10))
                 }
-                className="flex-1 accent-primary"
+                className="flex-1 accent-[#FF4438]"
               />
-              <span className="text-lg font-semibold text-primary w-8 text-center">
+              <span className="text-lg font-semibold text-[#FF4438] w-8 text-center">
                 {weeklyCallsTarget}
               </span>
             </div>
-            <p className="text-sm text-muted mt-1">
+            <p className="text-xs text-[#515164] mt-1">
               {weeklyCallsTarget} {weeklyCallsTarget === 1 ? "call" : "calls"}{" "}
               per week
             </p>
@@ -538,11 +554,11 @@ export default function SettingsPage() {
         </div>
 
         {/* Topics section */}
-        <div className="bg-card rounded-xl border border-border p-6 mb-6">
-          <h2 className="text-lg font-semibold text-foreground mb-5">
+        <div className="bg-white rounded-xl border border-[#E5E8ED] p-6 mb-5">
+          <h2 className="text-lg font-semibold text-[#313140] mb-5">
             Preferred Topics
           </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {TOPICS.map((topic) => {
               const isSelected = preferredTopics.includes(topic.value);
               return (
@@ -550,10 +566,10 @@ export default function SettingsPage() {
                   key={topic.value}
                   type="button"
                   onClick={() => toggleTopic(topic.value)}
-                  className={`py-3 px-4 rounded-lg border-2 text-base font-medium transition-all ${
+                  className={`py-2.5 px-4 rounded-lg border text-sm font-medium transition-all ${
                     isSelected
-                      ? "border-primary bg-primary/5 text-primary"
-                      : "border-border text-muted hover:border-primary/50"
+                      ? "border-[#FF4438] bg-[#FF4438]/5 text-[#FF4438]"
+                      : "border-[#E5E8ED] text-[#515164] hover:border-[#FF4438]/40"
                   }`}
                 >
                   {topic.label}
@@ -564,40 +580,43 @@ export default function SettingsPage() {
         </div>
 
         {/* Account section */}
-        <div className="bg-card rounded-xl border border-border p-6">
-          <h2 className="text-lg font-semibold text-foreground mb-5">
+        <div className="bg-white rounded-xl border border-[#E5E8ED] p-6">
+          <h2 className="text-lg font-semibold text-[#313140] mb-5">
             Account
           </h2>
 
           {/* Retake placement test */}
           {placementTestExpired && (
-            <div className="mb-5 p-4 rounded-lg bg-accent/10 border border-accent/20">
-              <p className="text-base text-foreground mb-3">
+            <div className="mb-5 p-4 rounded-lg bg-[#00B3BD]/5 border border-[#00B3BD]/15">
+              <p className="text-sm text-[#313140] mb-3">
                 Your placement test is older than 30 days. Consider retaking it
                 for a more accurate level.
               </p>
               <a
                 href="/placement-test"
-                className="inline-block py-2.5 px-5 rounded-lg bg-accent text-white text-base font-medium hover:opacity-90 transition-opacity"
+                className="inline-block py-2.5 px-5 rounded-lg bg-[#00B3BD] text-white text-sm font-medium hover:opacity-90 transition-opacity"
               >
                 Retake Placement Test
               </a>
             </div>
           )}
 
+          {/* Divider */}
+          <div className="border-t border-[#F5F6F9] my-5" />
+
           {/* Delete account */}
-          <div className="pt-5 border-t border-border">
+          <div>
             {!showDeleteConfirm ? (
               <button
                 type="button"
                 onClick={() => setShowDeleteConfirm(true)}
-                className="py-3 px-5 rounded-lg border-2 border-error text-error text-base font-medium hover:bg-error/5 transition-colors"
+                className="py-2.5 px-5 rounded-lg border border-[#DC2626] text-[#DC2626] text-sm font-medium hover:bg-[#DC2626]/5 transition-colors"
               >
                 Delete Account
               </button>
             ) : (
-              <div className="p-4 rounded-lg bg-error/5 border border-error/20">
-                <p className="text-base text-foreground mb-4">
+              <div className="p-4 rounded-lg bg-[#DC2626]/5 border border-[#DC2626]/15">
+                <p className="text-sm text-[#313140] mb-4">
                   Are you sure? This action cannot be undone. Your profile and
                   all data will be permanently deleted.
                 </p>
@@ -605,14 +624,14 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     onClick={() => setShowDeleteConfirm(false)}
-                    className="py-2.5 px-5 rounded-lg border border-border text-base font-medium text-foreground hover:bg-gray-50 transition-colors"
+                    className="py-2.5 px-5 rounded-lg border border-[#E5E8ED] text-sm font-medium text-[#313140] hover:bg-[#F5F6F9] transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={handleDeleteAccount}
-                    className="py-2.5 px-5 rounded-lg bg-error text-white text-base font-medium hover:opacity-90 transition-opacity"
+                    className="py-2.5 px-5 rounded-lg bg-[#DC2626] text-white text-sm font-medium hover:opacity-90 transition-opacity"
                   >
                     Yes, Delete My Account
                   </button>

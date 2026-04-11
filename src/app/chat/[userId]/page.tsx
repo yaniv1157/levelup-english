@@ -16,16 +16,15 @@ const CEFR_BADGE_COLORS: Record<CefrLevel, string> = {
   C2: "bg-cefr-c2 text-white",
 };
 
-// Loading skeleton for messages
-function MessageSkeleton({ isOwn }: { isOwn: boolean }) {
+function MessageSkeleton({ isOwn, width }: { isOwn: boolean; width: number }) {
   return (
     <div className={`flex ${isOwn ? "justify-end" : "justify-start"} mb-3`}>
       <div
         className={`animate-pulse rounded-2xl ${
-          isOwn ? "rounded-br-md bg-primary/20" : "rounded-bl-md bg-gray-200"
+          isOwn ? "rounded-br-md bg-primary/20" : "rounded-bl-md bg-background-subtle"
         }`}
         style={{
-          width: `${Math.floor(Math.random() * 40 + 30)}%`,
+          width: `${width}%`,
           height: "40px",
         }}
       />
@@ -50,12 +49,14 @@ export default function ChatPage({
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
-  // Fetch partner profile and current user profile ID
+  const [skeletonWidths] = useState(
+    () => Array.from({ length: 7 }, () => Math.floor(Math.random() * 40 + 30))
+  );
+
   useEffect(() => {
     const fetchData = async () => {
       const supabase = createClient();
 
-      // Get partner profile
       const { data: partnerData } = await supabase
         .from("profiles")
         .select("*")
@@ -66,7 +67,6 @@ export default function ChatPage({
         setPartner(partnerData as Profile);
       }
 
-      // Get current user's profile ID
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -86,7 +86,6 @@ export default function ChatPage({
     fetchData();
   }, [chatPartnerId]);
 
-  // Auto-scroll to bottom when new messages arrive
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, []);
@@ -95,7 +94,6 @@ export default function ChatPage({
     scrollToBottom();
   }, [messages, scrollToBottom]);
 
-  // Handle sending a message
   const handleSend = async () => {
     const trimmed = inputValue.trim();
     if (!trimmed || sending) return;
@@ -106,16 +104,13 @@ export default function ChatPage({
     await sendMessage(trimmed);
     setSending(false);
 
-    // Reset textarea height
     if (inputRef.current) {
       inputRef.current.style.height = "auto";
     }
 
-    // Focus back on input
     inputRef.current?.focus();
   };
 
-  // Handle keyboard input
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -123,7 +118,6 @@ export default function ChatPage({
     }
   };
 
-  // Auto-resize textarea
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setInputValue(e.target.value);
     const textarea = e.target;
@@ -134,11 +128,11 @@ export default function ChatPage({
   return (
     <div className="flex flex-col h-[calc(100vh-64px)] bg-background">
       {/* Top bar */}
-      <div className="shrink-0 flex items-center gap-3 px-4 sm:px-6 py-3 bg-white border-b border-border">
+      <div className="shrink-0 flex items-center gap-3 px-4 sm:px-6 py-3 bg-card border-b border-border">
         {/* Back button */}
         <Link
           href="/chat"
-          className="p-2 -ml-2 rounded-lg hover:bg-gray-100 transition-colors"
+          className="p-2 -ml-2 rounded-lg hover:bg-background-subtle transition-colors"
         >
           <svg
             className="w-5 h-5 text-foreground"
@@ -169,7 +163,7 @@ export default function ChatPage({
             </div>
           )}
           {partner?.is_online && (
-            <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full" />
+            <span className="absolute bottom-0 right-0 w-3 h-3 bg-success border-2 border-card rounded-full" />
           )}
         </div>
 
@@ -202,17 +196,17 @@ export default function ChatPage({
       >
         {loading ? (
           <div className="space-y-3">
-            <MessageSkeleton isOwn={false} />
-            <MessageSkeleton isOwn={true} />
-            <MessageSkeleton isOwn={false} />
-            <MessageSkeleton isOwn={false} />
-            <MessageSkeleton isOwn={true} />
-            <MessageSkeleton isOwn={true} />
-            <MessageSkeleton isOwn={false} />
+            <MessageSkeleton isOwn={false} width={skeletonWidths[0]} />
+            <MessageSkeleton isOwn={true} width={skeletonWidths[1]} />
+            <MessageSkeleton isOwn={false} width={skeletonWidths[2]} />
+            <MessageSkeleton isOwn={false} width={skeletonWidths[3]} />
+            <MessageSkeleton isOwn={true} width={skeletonWidths[4]} />
+            <MessageSkeleton isOwn={true} width={skeletonWidths[5]} />
+            <MessageSkeleton isOwn={false} width={skeletonWidths[6]} />
           </div>
         ) : messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
-            <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center mb-3">
+            <div className="w-14 h-14 rounded-full bg-background-subtle flex items-center justify-center mb-3">
               <svg
                 className="w-7 h-7 text-muted"
                 fill="none"
@@ -245,8 +239,8 @@ export default function ChatPage({
         )}
       </div>
 
-      {/* Input area */}
-      <div className="shrink-0 border-t border-border bg-white px-4 sm:px-6 py-3 relative">
+      {/* Input area — sticky bottom */}
+      <div className="shrink-0 border-t border-border bg-card px-4 sm:px-6 py-3">
         <div className="flex items-end gap-3">
           <textarea
             ref={inputRef}
@@ -255,8 +249,8 @@ export default function ChatPage({
             onKeyDown={handleKeyDown}
             placeholder="Type a message..."
             rows={1}
-            className="flex-1 resize-none border border-border rounded-xl py-3 px-4 text-base text-foreground placeholder:text-muted bg-card focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
-            style={{ maxHeight: "120px" }}
+            className="flex-1 resize-none rounded-full bg-background-subtle border-none py-3 px-5 text-base text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors"
+            style={{ maxHeight: "120px", height: "44px" }}
           />
           <button
             type="button"
@@ -264,7 +258,7 @@ export default function ChatPage({
             disabled={!inputValue.trim() || sending}
             title="Send message"
             aria-label="Send message"
-            className="shrink-0 w-11 h-11 flex items-center justify-center bg-primary text-white rounded-xl hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="shrink-0 w-11 h-11 flex items-center justify-center bg-primary text-white rounded-full hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <svg
               className="w-5 h-5"

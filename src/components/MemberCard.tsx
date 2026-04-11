@@ -44,6 +44,9 @@ function getLanguageInfo(language: string | null) {
 }
 
 const TOPIC_LABELS: Record<string, string> = {
+  small_talk: "Small Talk",
+  daily_life: "Daily Life",
+  work_life: "Work & Career",
   technology: "Tech",
   health: "Health",
   travel: "Travel",
@@ -89,77 +92,80 @@ export function MemberCard({ profile, isOnline }: MemberCardProps) {
   };
 
   return (
-    <div className="bg-card rounded-xl border border-border p-6 hover:shadow-md transition-shadow duration-200">
-      {/* Avatar + info */}
-      <div className="flex items-start gap-4 mb-4">
-        <div className="relative shrink-0">
-          {profile.avatar_url ? (
-            <img
-              src={profile.avatar_url}
-              alt={profile.display_name ?? "Member"}
-              className="w-16 h-16 rounded-full object-cover"
-            />
-          ) : (
-            <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center text-white text-lg font-semibold">
-              {getInitials(profile.display_name)}
-            </div>
-          )}
-          <div className="absolute -top-0.5 -right-0.5">
-            <OnlineDot isOnline={isOnline} size="md" />
+    <div
+      className="bg-white rounded-xl border border-[#E5E8ED] p-5 hover:shadow-[0_6px_16px_rgba(0,0,0,0.08)] transition-shadow duration-200 flex items-center gap-5 min-h-[100px]"
+    >
+      {/* Avatar with online dot */}
+      <Link href={`/profile/${profile.id}`} className="relative shrink-0">
+        {profile.avatar_url ? (
+          <img
+            src={profile.avatar_url}
+            alt={profile.display_name ?? "Member"}
+            className="w-20 h-20 rounded-full object-cover"
+          />
+        ) : (
+          <div className="w-20 h-20 rounded-full bg-secondary flex items-center justify-center text-white text-xl font-semibold">
+            {getInitials(profile.display_name)}
           </div>
-        </div>
+        )}
+        {isOnline && (
+          <span className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-green-500 border-[2.5px] border-white" />
+        )}
+      </Link>
 
-        <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-semibold text-foreground truncate">
+      {/* Center info */}
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <Link
+            href={`/profile/${profile.id}`}
+            className="text-lg font-semibold text-[#313140] hover:text-[#FF4438] transition-colors truncate"
+          >
             {profile.display_name ?? "Anonymous"}
-          </h3>
-          {languageInfo && (
-            <p className="text-base text-muted mt-0.5">
-              {languageInfo.flag} {languageInfo.name}
-            </p>
+          </Link>
+          {profile.cefr_level && (
+            <CefrBadge level={profile.cefr_level} size="sm" />
           )}
         </div>
-      </div>
 
-      {/* CEFR badge + rating */}
-      <div className="flex items-center gap-3 mb-3">
-        {profile.cefr_level && (
-          <CefrBadge level={profile.cefr_level} showLabel size="md" />
-        )}
-        <StarRating rating={profile.rating_avg} size="sm" />
-      </div>
-
-      {/* Total calls */}
-      <p className="text-base text-muted mb-3">
-        {profile.total_calls} {profile.total_calls === 1 ? "call" : "calls"} completed
-      </p>
-
-      {/* Topic tags */}
-      {topicTags.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-4">
-          {topicTags.map((topic) => (
-            <span
-              key={topic}
-              className="inline-block px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary text-sm font-medium"
-            >
-              {TOPIC_LABELS[topic] ?? topic}
+        <div className="flex items-center gap-3 mt-1">
+          <StarRating rating={profile.rating_avg} size="sm" />
+          {languageInfo && (
+            <span className="text-sm text-[#515164]">
+              {languageInfo.flag} {languageInfo.name}
             </span>
-          ))}
+          )}
+          <span className="text-sm text-[#515164]">
+            {profile.total_calls} {profile.total_calls === 1 ? "call" : "calls"}
+          </span>
         </div>
-      )}
+
+        {/* Topic tags */}
+        {topicTags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mt-2">
+            {topicTags.map((topic) => (
+              <span
+                key={topic}
+                className="inline-block px-2.5 py-0.5 rounded-full bg-[#F5F6F9] text-[#515164] text-sm font-medium"
+              >
+                {TOPIC_LABELS[topic] ?? topic}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Action buttons */}
-      <div className="flex gap-3 mt-auto">
+      <div className="flex flex-col gap-2 shrink-0">
         <Link
           href={`/chat/${profile.id}`}
-          className="flex-1 text-center py-2.5 px-4 rounded-lg border border-primary text-primary font-medium text-base hover:bg-primary/5 transition-colors"
+          className="text-center py-2 px-5 rounded-lg border border-[#E5E8ED] text-[#313140] font-medium text-sm hover:border-[#FF4438] hover:text-[#FF4438] transition-colors"
         >
           Chat
         </Link>
         <button
           type="button"
           onClick={handleCall}
-          className="flex-1 py-2.5 px-4 rounded-lg bg-primary text-white font-medium text-base hover:bg-primary-hover transition-colors"
+          className="py-2 px-5 rounded-lg bg-[#FF4438] text-white font-medium text-sm hover:bg-[#E63D32] transition-colors"
         >
           Call
         </button>
